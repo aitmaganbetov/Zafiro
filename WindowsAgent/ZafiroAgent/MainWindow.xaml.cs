@@ -442,7 +442,7 @@ namespace ZafiroAgent
             }
             RestoreFromTray(); // также включает блокировку клавиш и окно поверх всех
             ScheduleAfterSessionAction();
-            if (timeIsUp) Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionOver);
+            if (timeIsUp) Infrastructure.NoticeSound.SaySessionOver();
         }
 
         private static bool IsPowerAction(string action) => action is "restart" or "shutdown";
@@ -558,7 +558,7 @@ namespace ZafiroAgent
         }
 
         /// <summary>
-        /// За 10, 5, 3 и 1 минуту до конца — звук, каждый один раз. Время продлили —
+        /// За 10, 5, 3 и 1 минуту до конца — голосом «Осталось 5 минут», каждое один раз. Время продлили —
         /// отсчёт заново, но без уведомления сразу после покупки.
         /// </summary>
         private void WarnSessionTime()
@@ -578,7 +578,7 @@ namespace ZafiroAgent
             if (reached >= _warnedMinutes) return;
 
             _warnedMinutes = reached;
-            Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionTime);
+            Infrastructure.NoticeSound.SayTimeLeft(reached);
         }
 
         // 401: вход обновляется один раз; повторный 401 после нового входа цикл не запускает.

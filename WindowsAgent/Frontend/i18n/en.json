@@ -330,6 +330,11 @@
         "Код брони — 6 цифр.": "The booking code is 6 digits.",
         "Не удалось проверить код. Повторите попытку или обратитесь к администратору клуба.": "Could not check the code. Try again or ask the club administrator.",
         "Нет тарифа: выход из аккаунта через :time": "No tariff: signing out in :time",
-        "Вы вышли из аккаунта: тариф не был куплен вовремя.": "You were signed out: no tariff was bought in time."
+        "Вы вышли из аккаунта: тариф не был куплен вовремя.": "You were signed out: no tariff was bought in time.",
+        "Осталось 10 минут": "10 minutes left",
+        "Осталось 5 минут": "5 minutes left",
+        "Осталось 3 минуты": "3 minutes left",
+        "Осталась 1 минута": "1 minute left",
+        "Время сессии закончилось": "Your session time is over"
     }
 }

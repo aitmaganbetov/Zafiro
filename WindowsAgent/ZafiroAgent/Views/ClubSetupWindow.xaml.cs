@@ -904,7 +904,7 @@ namespace ZafiroAgent.Views
         }
 
         /// <summary>
-        /// За 10, 5, 3 и 1 минуту до конца гостевой сессии — звук, каждый один раз.
+        /// За 10, 5, 3 и 1 минуту до конца гостевой сессии — голосом, каждое один раз.
         /// Время продлили — отсчёт заново, но без уведомления сразу после покупки.
         /// </summary>
         private void WarnGuestTime(TimeSpan left)
@@ -923,7 +923,7 @@ namespace ZafiroAgent.Views
             if (reached >= _guestWarnedMinutes) return;
 
             _guestWarnedMinutes = reached;
-            Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionTime);
+            Infrastructure.NoticeSound.SayTimeLeft(reached);
         }
 
         private void ShowGuestTime()
@@ -933,7 +933,7 @@ namespace ZafiroAgent.Views
             if (left <= TimeSpan.Zero)
             {
                 EndGuestSession();
-                Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionOver);
+                Infrastructure.NoticeSound.SaySessionOver();
                 return;
             }
             WarnGuestTime(left);
