@@ -266,10 +266,8 @@ class SettingsController extends Controller
 
         $fields = [
             'club' => [
-                'session_idle_timeout',
                 'pc_action_after_session_end',
                 'pc_restart_after_session_end',
-                'session_auto_terminate_when_pc_unavailable',
                 'booking_interval',
                 'app_booking_enabled',
                 'app_booking_cancel',
@@ -320,9 +318,7 @@ class SettingsController extends Controller
         ];
 
         $minuteFields = [
-            'session_idle_timeout',
             'pc_restart_after_session_end',
-            'session_auto_terminate_when_pc_unavailable',
             'booking_interval',
             'max_cashiers_on_shift',
             'max_operators_on_shift',
@@ -375,6 +371,8 @@ class SettingsController extends Controller
             $this->defaultSettings(),
             $this->currentClub->settings(),
         );
+        // Retired settings nothing ever read: dropped here, so the next save removes them from the club too.
+        unset($settings['club']['session_idle_timeout'], $settings['club']['session_auto_terminate_when_pc_unavailable']);
 
         foreach (array_keys($this->defaultSettings()['club']) as $field) {
             if (! in_array($field, ['pc_action_after_session_end', 'agent_shop_enabled', 'agent_auto_update', 'agent_shell_theme', 'app_booking_enabled', 'app_booking_cancel'], true)) {
@@ -389,11 +387,9 @@ class SettingsController extends Controller
     {
         return [
             'club' => [
-                'session_idle_timeout' => 15,
                 // What the agent does with the PC after a session ends (none, restart, shutdown) and after how many minutes.
                 'pc_action_after_session_end' => 'none',
                 'pc_restart_after_session_end' => 0.5,
-                'session_auto_terminate_when_pc_unavailable' => 5,
                 'booking_interval' => 30,
                 // Guests book and pay for PCs in the mobile app; they may cancel and get the money back.
                 'app_booking_enabled' => false,
@@ -441,10 +437,8 @@ class SettingsController extends Controller
     {
         return [
             'club' => [
-                'session_idle_timeout' => __('Время завершения сессии при бездействии (в минутах)'),
                 'pc_action_after_session_end' => __('Действие с ПК после завершения сессии'),
                 'pc_restart_after_session_end' => __('Через сколько минут выполнить действие после завершения сессии'),
-                'session_auto_terminate_when_pc_unavailable' => __('Время до автоматического завершения сессии при недоступности ПК (в минутах)'),
                 'booking_interval' => __('Интервал между бронированиями (в минутах)'),
                 'app_booking_enabled' => __('Бронь из приложения'),
                 'app_booking_cancel' => __('Гость может отменять бронь'),

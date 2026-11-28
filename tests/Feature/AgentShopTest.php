@@ -189,9 +189,7 @@ test('the club sets the shop, the sign-out without a session and guest mode, and
         ->assertSee('Включить магазин в агенте');
     $this->actingAs($owner)->post(route('settings.save'), [
         'section' => 'club',
-        'session_idle_timeout' => 15,
         'pc_restart_after_session_end' => 0.5,
-        'session_auto_terminate_when_pc_unavailable' => 5,
         'booking_interval' => 30,
         'agent_idle_logout_minutes' => 10,
         'agent_shop_enabled' => '0',

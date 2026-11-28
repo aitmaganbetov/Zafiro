@@ -15,9 +15,7 @@ function shellThemeSave(User $owner, mixed $theme): TestResponse
 {
     return test()->actingAs($owner)->post(route('settings.save'), [
         'section' => 'club',
-        'session_idle_timeout' => 15,
         'pc_restart_after_session_end' => 0.5,
-        'session_auto_terminate_when_pc_unavailable' => 5,
         'booking_interval' => 30,
         'agent_shell_theme' => $theme,
     ]);
