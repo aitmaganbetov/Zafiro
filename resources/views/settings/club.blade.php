@@ -30,14 +30,15 @@
         <p class="mt-1 text-xs text-gray-500">{{ __('Агент выполнит действие, если за это время клиент не оплатит новую сессию.') }}</p>
     </div>
     @foreach([
-        'pc_restart_after_session_end' => [__('Через сколько минут выполнить действие после завершения сессии'), 0.5],
-        'session_idle_timeout' => [__('Время завершения сессии при бездействии (в минутах)'), 15],
-        'session_auto_terminate_when_pc_unavailable' => [__('Время до автоматического завершения сессии при недоступности ПК (в минутах)'), 5],
-        'booking_interval' => [__('Интервал между бронированиями (в минутах)'), 30],
-    ] as $field => [$label, $default])
+        'pc_restart_after_session_end' => [__('Через сколько минут выполнить действие после завершения сессии'), 0.5, __('Пока идёт отсчёт, клиент может купить новое время, и действие отменится. 0 — сразу; можно дробное: 0.5 — 30 секунд.')],
+        'session_idle_timeout' => [__('Время завершения сессии при бездействии (в минутах)'), 15, null],
+        'session_auto_terminate_when_pc_unavailable' => [__('Время до автоматического завершения сессии при недоступности ПК (в минутах)'), 5, null],
+        'booking_interval' => [__('Интервал между бронированиями (в минутах)'), 30, __('Запас вокруг каждой брони. Две брони одного ПК не ставятся ближе этого. За столько минут до начала ПК считается забронированным: другой клиент не купит время, которое заходит в бронь, а гость с бронью уже может войти по коду.')],
+    ] as $field => [$label, $default, $hint])
         <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ $label }}</label>
-            <input type="number" step="0.01" min="0" max="10080" name="{{ $field }}" value="{{ old($field, $settings['club'][$field] ?? $default) }}" required class="brand-focus w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-2 text-gray-900 dark:text-gray-100 focus:outline-none">
+            <label for="{{ $field }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{{ $label }}</label>
+            <input id="{{ $field }}" type="number" step="0.01" min="0" max="10080" name="{{ $field }}" value="{{ old($field, $settings['club'][$field] ?? $default) }}" required class="brand-focus w-full rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-2 text-gray-900 dark:text-gray-100 focus:outline-none">
+            @if($hint)<p class="mt-1 text-xs text-gray-500">{{ $hint }}</p>@endif
         </div>
     @endforeach
 </div>
@@ -71,10 +72,13 @@
             <input id="agent_idle_logout_minutes" type="number" min="0" max="1440" step="1" name="agent_idle_logout_minutes" value="{{ old('agent_idle_logout_minutes', $settings['club']['agent_idle_logout_minutes'] ?? 5) }}" class="brand-focus w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-gray-900 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
             <p class="mt-1 text-xs text-gray-500">{{ __('Клиент вошёл и не купил тариф или сессия закончилась, а он не вышел: агент сам выйдет из аккаунта и освободит ПК. 0 — не выходить.') }}</p>
         </div>
-        <div class="flex items-center gap-3 self-start rounded-xl border border-gray-200 p-4 dark:border-gray-700">
-            <label for="agent_shop_enabled" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Включить магазин в агенте') }}</label>
-            <input type="hidden" name="agent_shop_enabled" value="0">
-            <input id="agent_shop_enabled" type="checkbox" role="switch" name="agent_shop_enabled" value="1" class="settings-switch" @checked(old('agent_shop_enabled', $settings['club']['agent_shop_enabled'] ?? true))>
+        <div class="self-start rounded-xl border border-gray-200 p-4 dark:border-gray-700">
+            <div class="flex items-center gap-3">
+                <label for="agent_shop_enabled" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Включить магазин в агенте') }}</label>
+                <input type="hidden" name="agent_shop_enabled" value="0">
+                <input id="agent_shop_enabled" type="checkbox" role="switch" name="agent_shop_enabled" value="1" class="settings-switch" @checked(old('agent_shop_enabled', $settings['club']['agent_shop_enabled'] ?? true))>
+            </div>
+            <p class="mt-1 text-xs text-gray-500">{{ __('Гость заказывает товары клуба прямо с ПК и платит с основного баланса. Выключено — магазина в агенте нет.') }}</p>
         </div>
         <div class="rounded-xl border border-gray-200 p-4 md:col-span-2 dark:border-gray-700">
             <div class="flex items-center gap-3">

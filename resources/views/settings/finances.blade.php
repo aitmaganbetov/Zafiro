@@ -20,6 +20,7 @@
             <option value="RUB" @selected($currency === 'RUB')>RUB</option>
             <option value="$" @selected($currency === '$')>$</option>
         </select>
+        <p class="mt-1 text-xs text-gray-500">{{ __('Обозначение валюты у цен, балансов и в отчётах. При смене валюты суммы не пересчитываются.') }}</p>
     </div>
 </x-settings.card>
 
@@ -34,6 +35,7 @@
                 <option value="hourly" @selected($discountScope === 'hourly')>{{ __('Только на почасовую оплату (поминутно по цене зоны)') }}</option>
                 <option value="all" @selected($discountScope === 'all')>{{ __('Везде: на тарифы с отметкой и на почасовую оплату') }}</option>
             </select>
+            <p class="mt-1 text-xs text-gray-500">{{ __('Почасовая оплата — время без тарифа, по цене часа зоны. Отметка «Применять скидку» ставится в настройках тарифа.') }}</p>
             @error('discount_scope')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
         <div>

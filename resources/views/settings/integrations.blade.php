@@ -104,7 +104,7 @@
                 <label><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Название') }}</span><input name="name" value="{{ old('name') }}" required maxlength="100" placeholder="{{ __('Например: 1С склад') }}" class="{{ $field }}"></label>
                 <label><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Действует до') }}</span><input type="date" name="expires_at" value="{{ old('expires_at') }}" min="{{ now()->addDay()->toDateString() }}" class="{{ $field }}"><span class="mt-1 block text-xs text-gray-500">{{ __('Пусто — бессрочно.') }}</span></label>
                 <label><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Разрешённые IP или подсети') }}</span><textarea name="allowed_ips" rows="2" maxlength="2000" placeholder="203.0.113.10&#10;198.51.100.0/24" class="{{ $field }} font-mono text-sm">{{ old('allowed_ips') }}</textarea><span class="mt-1 block text-xs text-gray-500">{{ __('По одному в строке. Пусто — с любого адреса.') }}</span></label>
-                <label><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Запросов в минуту') }}</span><input type="number" name="rate_limit_per_minute" value="{{ old('rate_limit_per_minute') }}" min="1" max="{{ config('integrations.max_rate_limit_per_minute') }}" placeholder="{{ config('integrations.default_rate_limit_per_minute') }}" class="{{ $field }}"></label>
+                <label><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Запросов в минуту') }}</span><input type="number" name="rate_limit_per_minute" value="{{ old('rate_limit_per_minute') }}" min="1" max="{{ config('integrations.max_rate_limit_per_minute') }}" placeholder="{{ config('integrations.default_rate_limit_per_minute') }}" class="{{ $field }}"><span class="mt-1 block text-xs text-gray-500">{{ __('Сверх лимита API отвечает ошибкой 429. Пусто — :count в минуту.', ['count' => config('integrations.default_rate_limit_per_minute')]) }}</span></label>
             </div>
             <fieldset>
                 <legend class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Права ключа') }}</legend>
@@ -164,7 +164,7 @@
         <form method="POST" action="{{ route('settings.integrations.webhooks.store') }}" class="{{ $card }} mt-4 space-y-4">
             @csrf
             <h6 class="font-semibold text-gray-900 dark:text-white">{{ __('Новый вебхук') }}</h6>
-            <label class="block"><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Адрес (https://)') }}</span><input type="url" name="url" value="{{ old('url') }}" required maxlength="500" placeholder="https://example.com/zafiro/webhook" class="{{ $field }} font-mono text-sm"></label>
+            <label class="block"><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Адрес (https://)') }}</span><input type="url" name="url" value="{{ old('url') }}" required maxlength="500" placeholder="https://example.com/zafiro/webhook" class="{{ $field }} font-mono text-sm"><span class="mt-1 block text-xs text-gray-500">{{ __('На этот адрес Zafiro отправит POST-запрос, когда в клубе произойдёт одно из выбранных событий.') }}</span></label>
             <fieldset>
                 <legend class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('События') }}</legend>
                 <div class="grid gap-2 md:grid-cols-2">
