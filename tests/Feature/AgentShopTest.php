@@ -185,7 +185,7 @@ test('the club sets the shop, the sign-out without a session and guest mode, and
     $token = app(ClubComputerSessions::class)->issueAgentToken(ClubComputer::query()->create(['club_zone_id' => ClubZone::query()->create(['name' => 'Hall'])->id, 'number' => 1]));
 
     $this->actingAs($owner)->get(route('settings.club'))->assertOk()
-        ->assertSee('Если нет активной сессии, через сколько отлогинить пользователя (в минутах)')
+        ->assertSee('После входа, если тариф не куплен (в минутах)')
         ->assertSee('Включить магазин в агенте');
     $this->actingAs($owner)->post(route('settings.save'), [
         'section' => 'club',

@@ -108,6 +108,7 @@ class ActivityLog extends Model
         'reservation.refunded' => 'Возврат за отменённую бронь',
         'auth.qr_login' => 'Вход на ПК по QR-коду',
         'session.transferred' => 'Пересадка гостя на другой ПК',
+        'session.idle_logout' => 'Выход из аккаунта без тарифа',
         'friend.requested' => 'Заявка в друзья',
         'friend.accepted' => 'Принятие заявки в друзья',
         'friend.removed' => 'Удаление из друзей',

@@ -670,7 +670,12 @@ namespace ZafiroAgent.Services
                 customer.TryGetProperty("balance", out var balance) ? Money(balance) : 0m,
                 customer.TryGetProperty("bonus_balance", out var bonus) ? Money(bonus) : 0m,
                 customer.TryGetProperty("friend_requests", out var requests) && requests.ValueKind == JsonValueKind.Number && requests.TryGetInt32(out var count) ? Math.Max(0, count) : 0,
-                customer.TryGetProperty("chat_last_staff_id", out var chat) && chat.ValueKind == JsonValueKind.Number && chat.TryGetInt64(out var lastId) ? lastId : 0);
+                customer.TryGetProperty("chat_last_staff_id", out var chat) && chat.ValueKind == JsonValueKind.Number && chat.TryGetInt64(out var lastId) ? lastId : 0,
+                customer.TryGetProperty("logout_at", out _),
+                TryGetString(customer, "logout_at", out var logoutAt) &&
+                DateTimeOffset.TryParse(logoutAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var logout)
+                    ? logout.ToUniversalTime()
+                    : null);
         }
 
         private static string? ReadZoneName(JsonElement root) =>

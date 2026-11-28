@@ -2574,7 +2574,8 @@ body {
     outline: 2px solid #f4c35e
 }
 
-/* The whole PC glows by who uses it: on and free, a customer with an account, a guest paid at
+/* The whole PC glows by who uses it: on and free, a customer with an account (amber — signed in
+   without a tariff), a guest paid at
    the cash register, staff (agent closed with the PIN or a staff sign-in). Off — dark. */
 .cm-computer.pc-free {
     background: #16a34a;
@@ -2586,6 +2587,12 @@ body {
     background: #db2777;
     color: #fff;
     box-shadow: 0 0 10px rgba(219, 39, 119, .55)
+}
+
+.cm-computer.pc-unpaid {
+    background: #d97706;
+    color: #fff;
+    box-shadow: 0 0 10px rgba(217, 119, 6, .55)
 }
 
 .cm-computer.pc-guest {
@@ -2630,6 +2637,10 @@ body {
     background: #db2777
 }
 
+.cm-legend .pc-unpaid {
+    background: #d97706
+}
+
 .cm-legend .pc-guest {
     background: #2563eb
 }
@@ -2643,7 +2654,7 @@ body {
 }
 
 /* A selected glowing PC gets the grey of an off PC around it (a green ring would vanish on green). */
-.cm-page:not(.edit-mode) .cm-computer.selected:is(.pc-free, .pc-account, .pc-guest, .pc-staff) {
+.cm-page:not(.edit-mode) .cm-computer.selected:is(.pc-free, .pc-account, .pc-unpaid, .pc-guest, .pc-staff) {
     outline: 3px solid var(--pc-off);
     outline-offset: 1px;
     box-shadow: 0 0 0 6px rgba(100, 116, 139, .35), 0 8px 18px rgba(15, 23, 42, .28)

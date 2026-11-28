@@ -332,6 +332,8 @@
         "Введите код из приложения Zafiro того, кто бронировал. Код работает только на забронированных ПК и только во время брони.": "Enter the code from the Zafiro app of the person who booked. The code works only on the booked PCs and only during the booking.",
         "Начать по коду": "Start with the code",
         "Код брони — 6 цифр.": "The booking code is 6 digits.",
-        "Не удалось проверить код. Повторите попытку или обратитесь к администратору клуба.": "Could not check the code. Try again or ask the club administrator."
+        "Не удалось проверить код. Повторите попытку или обратитесь к администратору клуба.": "Could not check the code. Try again or ask the club administrator.",
+        "Нет тарифа: выход из аккаунта через :time": "No tariff: signing out in :time",
+        "Вы вышли из аккаунта: тариф не был куплен вовремя.": "You were signed out: no tariff was bought in time."
     }
 }

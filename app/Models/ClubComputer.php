@@ -46,6 +46,9 @@ class ClubComputer extends Model
             'agent_token_issued_at' => 'datetime',
             'staff_user_id' => 'integer',
             'staff_until' => 'datetime',
+            'signed_in_user_id' => 'integer',
+            'unpaid_since' => 'datetime',
+            'unpaid_after_session' => 'boolean',
         ];
     }
 
@@ -99,6 +102,18 @@ class ClubComputer extends Model
         return $this->current_session_id !== null
             && ($this->current_session_user_id !== null || $this->session_guest === true)
             && $this->session_ends_at?->isFuture() === true;
+    }
+
+    /** The customer signed in on the PC (agent heartbeat), with or without a paid session. */
+    public function signedInUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'signed_in_user_id');
+    }
+
+    /** A customer is signed in on the PC without a paid session (see IdleLogouts). */
+    public function signedInUnpaid(): bool
+    {
+        return $this->signed_in_user_id !== null && $this->unpaid_since !== null && ! $this->hasPaidSession() && ! $this->hasStaffVisit();
     }
 
     public function displayName(): string

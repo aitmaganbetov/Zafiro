@@ -49,6 +49,14 @@ class GuestFeatures
         return is_numeric($minutes) ? max(0, (int) ceil((float) $minutes)) : self::DEFAULT_IDLE_LOGOUT_MINUTES;
     }
 
+    /** Minutes a customer may stay signed in after their session ran out; the sign-in time when not set. */
+    public function expiredLogoutMinutes(): int
+    {
+        $minutes = $this->currentClub->settings()['club']['agent_expired_logout_minutes'] ?? null;
+
+        return is_numeric($minutes) ? max(0, (int) ceil((float) $minutes)) : $this->idleLogoutMinutes();
+    }
+
     /** Stops the request when the club has turned the feature off. */
     public function ensure(string $feature): void
     {

@@ -274,6 +274,7 @@ class SettingsController extends Controller
                 'max_cashiers_on_shift',
                 'max_operators_on_shift',
                 'agent_idle_logout_minutes',
+                'agent_expired_logout_minutes',
                 'agent_shop_enabled',
                 'agent_auto_update',
                 'agent_shell_theme',
@@ -323,6 +324,7 @@ class SettingsController extends Controller
             'max_cashiers_on_shift',
             'max_operators_on_shift',
             'agent_idle_logout_minutes',
+            'agent_expired_logout_minutes',
         ];
 
         foreach ($fields[$section] ?? [] as $field) {
@@ -371,6 +373,8 @@ class SettingsController extends Controller
             $this->defaultSettings(),
             $this->currentClub->settings(),
         );
+        // Until the club sets it, the time after a session is the time after sign-in (as before it was one).
+        $settings['club']['agent_expired_logout_minutes'] ??= $settings['club']['agent_idle_logout_minutes'];
         // Retired settings nothing ever read: dropped here, so the next save removes them from the club too.
         unset($settings['club']['session_idle_timeout'], $settings['club']['session_auto_terminate_when_pc_unavailable']);
 
@@ -444,7 +448,8 @@ class SettingsController extends Controller
                 'app_booking_cancel' => __('Гость может отменять бронь'),
                 'max_cashiers_on_shift' => __('Сколько кассиров может быть на смене'),
                 'max_operators_on_shift' => __('Сколько операторов может быть на смене'),
-                'agent_idle_logout_minutes' => __('Если нет активной сессии, через сколько отлогинить пользователя (в минутах)'),
+                'agent_idle_logout_minutes' => __('Выход из аккаунта, если после входа не куплен тариф (в минутах)'),
+                'agent_expired_logout_minutes' => __('Выход из аккаунта, если сессия закончилась (в минутах)'),
                 'agent_shop_enabled' => __('Включить магазин в агенте'),
                 'agent_auto_update' => __('Автообновление агента'),
                 'agent_shell_theme' => __('Тема оформления на ПК'),

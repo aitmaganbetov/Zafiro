@@ -49,6 +49,7 @@ class SaveSettingsRequest extends FormRequest
             'allow_adding_friends' => ['nullable', 'boolean'],
             'allow_balance_transfer_to_friends' => ['nullable', 'boolean'],
             'agent_idle_logout_minutes' => ['sometimes', 'numeric', 'min:0', 'max:1440'],
+            'agent_expired_logout_minutes' => ['sometimes', 'numeric', 'min:0', 'max:1440'],
             'agent_shop_enabled' => ['nullable', 'boolean'],
             'agent_shell_theme' => ['nullable', Rule::in(ShellThemes::keys())],
             'app_booking_enabled' => ['nullable', 'boolean'],

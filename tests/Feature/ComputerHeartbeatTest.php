@@ -75,7 +75,7 @@ test('a heartbeat that changes nothing is not written while last_seen_at is fres
 
         return $updates;
     };
-    $this->freezeTime();
+    $this->freezeSecond();
 
     expect($writes(fn () => $beat()))->toBe(1);
     $seen = $pc->fresh()->last_seen_at;
@@ -98,6 +98,7 @@ test('a heartbeat that changes nothing is not written while last_seen_at is fres
 });
 
 test('with the customer token the heartbeat brings their balance and what is new for them', function () {
+    $this->freezeSecond();
     $pc = ClubComputer::query()->create(['club_zone_id' => ClubZone::query()->create(['name' => 'Hall'])->id, 'number' => 4]);
     $device = app(ClubComputerSessions::class)->issueAgentToken($pc);
     $clubId = app(CurrentClub::class)->id();
@@ -117,6 +118,8 @@ test('with the customer token the heartbeat brings their balance and what is new
 
     $beat(['Authorization' => 'Bearer '.$token])->assertJsonPath('customer', [
         'user_id' => $customer->id, 'balance' => 1500, 'bonus_balance' => 200, 'friend_requests' => 1, 'chat_last_staff_id' => $reply->id,
+        // Signed in without a paid session: signed out after the club's time (5 minutes by default).
+        'logout_at' => now()->addMinutes(5)->utc()->format('Y-m-d\TH:i:s.vP'),
     ]);
     // Without a customer, or with a token of another club, there is nothing about anyone.
     $beat([])->assertJsonPath('customer', null);

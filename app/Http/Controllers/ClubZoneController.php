@@ -14,6 +14,7 @@ use App\Services\AgentUpdate;
 use App\Services\ClubZoneLayoutService;
 use App\Services\ComputerReservations;
 use App\Services\CurrentClub;
+use App\Services\IdleLogouts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,11 +28,12 @@ class ClubZoneController extends Controller
         private ClubZoneLayoutService $layout,
         private CurrentClub $currentClub,
         private ActivityLogger $activity,
+        private IdleLogouts $idleLogouts,
     ) {}
 
     public function index(ComputerReservations $reservations, AgentUpdate $agentUpdate): View
     {
-        $zones = ClubZone::query()->with(['computers.staffUser:id,name', 'computers.sessionUser:id,name,phone', 'tariffs'])->orderBy('sort_order')->orderBy('id')->get();
+        $zones = ClubZone::query()->with(['computers.staffUser:id,name', 'computers.sessionUser:id,name,phone', 'computers.signedInUser:id,name,phone', 'tariffs'])->orderBy('sort_order')->orderBy('id')->get();
 
         return view('club-map.index', [
             'zones' => $zones,
@@ -45,7 +47,7 @@ class ClubZoneController extends Controller
     /** The PCs as the map shows them now: the open map asks for this every few seconds. */
     public function state(ComputerReservations $reservations, AgentUpdate $agentUpdate): JsonResponse
     {
-        $computers = ClubComputer::query()->with(['staffUser:id,name', 'sessionUser:id,name,phone'])->get();
+        $computers = ClubComputer::query()->with(['staffUser:id,name', 'sessionUser:id,name,phone', 'signedInUser:id,name,phone'])->get();
 
         return response()->json(['computers' => $this->computerStates($computers, $reservations, $agentUpdate)]);
     }
@@ -77,7 +79,10 @@ class ClubZoneController extends Controller
             $status = $computer->currentStatus();
             $staff = $computer->hasStaffVisit();
             $session = $computer->current_session_id !== null;
-            $light = $staff ? 'pc-staff' : ($computer->hasPaidSession() ? ($computer->session_guest ? 'pc-guest' : 'pc-account') : ($status === 'online' ? 'pc-free' : ''));
+            // A customer signed in without a tariff: the agent signs them out at logout_at.
+            $unpaid = $computer->signedInUnpaid() && $computer->connectionStatus() === 'online';
+            $logoutAt = $unpaid ? $this->idleLogouts->deadline($computer) : null;
+            $light = $staff ? 'pc-staff' : ($computer->hasPaidSession() ? ($computer->session_guest ? 'pc-guest' : 'pc-account') : ($unpaid ? 'pc-unpaid' : ($status === 'online' ? 'pc-free' : '')));
             $states[$computer->id] = [
                 'classes' => trim($status.' '.$light),
                 'status' => $status,
@@ -92,6 +97,10 @@ class ClubZoneController extends Controller
                 'staff_until' => $staff ? $computer->staff_until->toIso8601String() : '',
                 'staff_name' => $staff ? (string) $computer->staffUser?->name : '',
                 'staff_kind' => $staff ? (string) $computer->staff_kind : '',
+                'unpaid_user' => $unpaid ? trim(($computer->signedInUser?->name ?? '').' · '.($computer->signedInUser?->phone ?? ''), ' ·') : '',
+                'unpaid_since' => $unpaid ? $computer->unpaid_since->toIso8601String() : '',
+                'unpaid_after_session' => $unpaid && $computer->unpaid_after_session,
+                'logout_at' => $logoutAt?->toIso8601String() ?? '',
                 'agent_version' => (string) $computer->agent_version,
                 'agent_outdated' => $agentUpdate->isOutdated($computer->agent_version, $latest),
             ];

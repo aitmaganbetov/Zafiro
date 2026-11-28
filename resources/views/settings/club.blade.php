@@ -65,11 +65,22 @@
 <x-settings.card id="agent-settings" aria-labelledby="agent-settings-title">
     <h5 id="agent-settings-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Агент на ПК') }}</h5>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-            <label for="agent_idle_logout_minutes" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Если нет активной сессии, через сколько отлогинить пользователя (в минутах)') }}</label>
-            <input id="agent_idle_logout_minutes" type="number" min="0" max="1440" step="1" name="agent_idle_logout_minutes" value="{{ old('agent_idle_logout_minutes', $settings['club']['agent_idle_logout_minutes'] ?? 5) }}" class="brand-focus w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-gray-900 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
-            <p class="mt-1 text-xs text-gray-500">{{ __('Клиент вошёл и не купил тариф или сессия закончилась, а он не вышел: агент сам выйдет из аккаунта и освободит ПК. 0 — не выходить.') }}</p>
-        </div>
+        <fieldset class="rounded-xl border border-gray-200 p-4 md:col-span-2 dark:border-gray-700">
+            <legend class="px-1 text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Выход из аккаунта без тарифа') }}</legend>
+            <p class="mb-3 text-xs text-gray-500">{{ __('Клиент вошёл на ПК и не купил тариф или его сессия закончилась: через это время агент сам выйдет из аккаунта и освободит ПК. Время считает сервер, поэтому перезапуск агента его не сбрасывает. На экране клиента идёт отсчёт, на карте клуба такой ПК оранжевый. 0 — не выходить.') }}</p>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    <label for="agent_idle_logout_minutes" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('После входа, если тариф не куплен (в минутах)') }}</label>
+                    <input id="agent_idle_logout_minutes" type="number" min="0" max="1440" step="1" name="agent_idle_logout_minutes" value="{{ old('agent_idle_logout_minutes', $settings['club']['agent_idle_logout_minutes'] ?? 5) }}" class="brand-focus w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-gray-900 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    <p class="mt-1 text-xs text-gray-500">{{ __('С поминутной оплатой сразу после входа (Финансы) к этому времени добавляется пауза на выбор тарифа: если денег на балансе хватает, за неё начнётся поминутная оплата.') }}</p>
+                </div>
+                <div>
+                    <label for="agent_expired_logout_minutes" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('После окончания сессии (в минутах)') }}</label>
+                    <input id="agent_expired_logout_minutes" type="number" min="0" max="1440" step="1" name="agent_expired_logout_minutes" value="{{ old('agent_expired_logout_minutes', $settings['club']['agent_expired_logout_minutes'] ?? 5) }}" class="brand-focus w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-gray-900 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
+                    <p class="mt-1 text-xs text-gray-500">{{ __('Время тарифа вышло или сессию завершили, а клиент остался в аккаунте.') }}</p>
+                </div>
+            </div>
+        </fieldset>
         <div class="self-start rounded-xl border border-gray-200 p-4 dark:border-gray-700">
             <div class="flex items-center gap-3">
                 <label for="agent_shop_enabled" class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Включить магазин в агенте') }}</label>

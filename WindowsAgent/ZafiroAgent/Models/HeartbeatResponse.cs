@@ -58,5 +58,7 @@ namespace ZafiroAgent.Models
     }
 
     /// <summary>Баланс клиента, число входящих заявок в друзья и id последнего ответа сотрудника в чате.</summary>
-    public sealed record CustomerState(decimal Balance, decimal BonusBalance, int FriendRequests, long ChatLastStaffId);
+    /// <param name="LogoutReported">Сервер считает выход без тарифа сам (поле logout_at есть в ответе).</param>
+    /// <param name="LogoutAtUtc">Когда клиент без оплаченной сессии выходит из аккаунта; null — не выходит.</param>
+    public sealed record CustomerState(decimal Balance, decimal BonusBalance, int FriendRequests, long ChatLastStaffId, bool LogoutReported = false, DateTimeOffset? LogoutAtUtc = null);
 }

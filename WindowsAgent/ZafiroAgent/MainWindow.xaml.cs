@@ -343,6 +343,7 @@ namespace ZafiroAgent
                             _chatStaffSeen ??= customer.ChatLastStaffId;
                             SendMessageToWeb(JsonSerializer.Serialize(new { type = "balance", balance = customer.Balance, bonus = customer.BonusBalance, manual = false }));
                             SendMessageToWeb(JsonSerializer.Serialize(new { type = "customerCounters", friendRequests = customer.FriendRequests, chatLastStaffId = customer.ChatLastStaffId }));
+                            if (customer.LogoutReported) ApplyIdleLogout(customer.LogoutAtUtc);
                         }
                         else
                         {
@@ -533,6 +534,20 @@ namespace ZafiroAgent
         }
 
         private bool _staffPowerRunning;
+
+        /// <summary>
+        /// Выход без тарифа считает сервер (перезапуск агента отсчёт не сбрасывает): страница
+        /// показывает отсчёт и сама выходит в срок, а агент выходит здесь, если срок уже прошёл.
+        /// </summary>
+        private void ApplyIdleLogout(DateTimeOffset? logoutAtUtc)
+        {
+            SendMessageToWeb(JsonSerializer.Serialize(new { type = "idleLogout", logoutAt = logoutAtUtc?.ToString("O") }));
+            if (logoutAtUtc is { } logoutAt && logoutAt <= ServerNow && _activeSessionId is null && !_purchaseInFlight)
+            {
+                SafeLog.Write("[IdleLogout] no paid session until the club's time: signing out");
+                _ = Dispatcher.InvokeAsync(() => HandleLogoutAsync(L.T("Вы вышли из аккаунта: тариф не был куплен вовремя.")));
+            }
+        }
 
         private void CheckSessionTime()
         {

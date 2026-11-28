@@ -608,6 +608,12 @@
   let idleLogoutMinutes = null;
   let idleSince = null;
   let idleWarned = false;
+  // Новый сервер сам считает срок выхода (перезапуск агента его не сбрасывает) и присылает его
+  // с heartbeat; со старым сервером отсчёт идёт здесь, по idleLogoutMinutes.
+  let idleFromServer = false;
+  let idleLogoutAt = null;
+  let idleLogoutSent = false;
+  const idleLogoutBar = document.getElementById('idleLogoutBar');
   let friendsData = { friends: [], incoming: [], outgoing: [] };
   const friendsBadge = document.getElementById('friendsBadge');
   const friendAddForm = document.getElementById('friendAddForm');
@@ -1265,28 +1271,46 @@
     webview.postMessage({ type: hasActiveSession ? 'endSession' : 'logout' });
   });
 
-  const idleLogoutTick = () => {
+  // Срок выхода без тарифа: с сервера или, со старым сервером, по минутам из настроек клуба.
+  // Пока ждёт поминутная оплата (пауза на выбор тарифа), старый отсчёт не идёт.
+  const idleDeadline = () => {
+    if (!webview || userName === null || hasActiveSession) return null;
+    if (idleFromServer) return idleLogoutAt;
     const minutes = Number(idleLogoutMinutes);
-    // Пока ждёт поминутная оплата (пауза на выбор тарифа), клиента не выводит из аккаунта.
-    if (!webview || userName === null || hasActiveSession || autoBillingWaits() || !Number.isFinite(minutes) || minutes <= 0) {
+    if (autoBillingWaits() || !Number.isFinite(minutes) || minutes <= 0) return null;
+    idleSince ??= serverNow();
+    return idleSince + minutes * 60000;
+  };
+  const idleLogoutTick = () => {
+    if (userName === null) idleLogoutSent = false;
+    const deadline = idleDeadline();
+    if (deadline === null) {
       idleSince = null;
       idleWarned = false;
+      idleLogoutBar.hidden = true;
       return;
     }
-    idleSince ??= Date.now();
-    const left = idleSince + minutes * 60000 - Date.now();
+    const left = deadline - serverNow();
     if (left <= 0) {
       idleSince = null;
       idleWarned = false;
-      webview.postMessage({ type: 'logout' });
+      idleLogoutBar.hidden = true;
+      if (!idleLogoutSent) {
+        idleLogoutSent = true;
+        webview.postMessage({ type: 'logout' });
+      }
       return;
     }
     if (!idleWarned && left <= 60000) {
       idleWarned = true;
       toastKey('Нет активной сессии: через минуту вы выйдете из аккаунта. Выберите тариф, чтобы остаться.', 'warning');
     }
+    // Пока идёт пауза до поминутной оплаты, на экране её отсчёт, а не этот.
+    idleLogoutBar.hidden = autoBillingWaits();
+    const seconds = Math.ceil(left / 1000);
+    idleLogoutBar.textContent = t('Нет тарифа: выход из аккаунта через :time', { time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` });
   };
-  setInterval(idleLogoutTick, 5000);
+  setInterval(idleLogoutTick, 1000);
 
   homeNavigation.addEventListener('click', () => {
     setView('session');
@@ -1570,6 +1594,13 @@
     }
 
     // Баланс обновляется сам (раз в ~20 с): пополнение на кассе видно без повторного входа.
+    if (event.data?.type === 'idleLogout') {
+      idleFromServer = true;
+      const logoutAt = event.data.logoutAt ? Date.parse(event.data.logoutAt) : NaN;
+      idleLogoutAt = Number.isNaN(logoutAt) ? null : logoutAt;
+      idleLogoutTick();
+    }
+
     if (event.data?.type === 'customerCounters') {
       // Счётчики с heartbeat: друзья и чат запрашиваются, только когда в них появилось новое.
       countersFromServer = true;
@@ -1732,6 +1763,7 @@
       setSessionActive(false);
       clearSessionDetails();
       userName = null;
+      idleLogoutAt = null;
       showProfileName();
       applyBalances(null, null);
       stopAfterSessionCountdown();

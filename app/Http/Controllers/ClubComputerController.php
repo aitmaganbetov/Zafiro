@@ -27,10 +27,12 @@ use App\Services\ComputerPower;
 use App\Services\ComputerReservations;
 use App\Services\CurrentClub;
 use App\Services\GuestFeatures;
+use App\Services\IdleLogouts;
 use App\Services\Integrations\WebhookDispatcher;
 use App\Services\LocaleResolver;
 use App\Services\TranslationCatalog;
 use App\Support\ShellThemes;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -301,7 +303,7 @@ class ClubComputerController extends Controller
     }
 
     /** Heartbeat authenticated by the PC's device token (X-Agent-Token). */
-    public function agentHeartbeat(HeartbeatClubComputerRequest $request, ClubComputerSessions $sessions, AgentUpdate $updates, ComputerPower $power, ComputerReservations $reservations): JsonResponse
+    public function agentHeartbeat(HeartbeatClubComputerRequest $request, ClubComputerSessions $sessions, AgentUpdate $updates, ComputerPower $power, ComputerReservations $reservations, IdleLogouts $idleLogouts): JsonResponse
     {
         $computer = $request->attributes->get('agent_computer');
         // The guest signed in on the PC of their paid booking: its time starts now.
@@ -310,6 +312,8 @@ class ClubComputerController extends Controller
         }
 
         $result = $sessions->heartbeat($computer, $request->validated(), $request->ip());
+        // Signed in without a paid session: the agent signs the customer out at this time.
+        $logoutAt = $idleLogouts->track($result['computer'], $customer);
         // Only agents that carry out staff power commands ask for them, so an older agent does not take one.
         $commands = $request->boolean('commands') ? [
             'power_command' => $power->take($result['computer']),
@@ -326,7 +330,7 @@ class ClubComputerController extends Controller
         return $this->heartbeatResponse(
             $result,
             array_diff_key($request->validated(), array_flip(self::NON_STATE_FIELDS)) === [],
-            $this->customerState($request, $computer),
+            $this->customerState($request, $computer, $logoutAt),
             $request->boolean('can_update') ? $updates->offerFor($result['computer']) : null,
             $commands,
         );
@@ -337,9 +341,11 @@ class ClubComputerController extends Controller
      * new for them ride on the answer, so the agent does not poll /api/me, friends and the chat.
      * Only a valid token of this club counts, and it shows only its owner's own data.
      *
-     * @return array{user_id: int, balance: float, bonus_balance: float, friend_requests: int, chat_last_staff_id: int}|null
+     * logout_at — when the customer signed in without a paid session is signed out (null — not).
+     *
+     * @return array{user_id: int, balance: float, bonus_balance: float, friend_requests: int, chat_last_staff_id: int, logout_at: ?string}|null
      */
-    private function customerState(Request $request, ClubComputer $computer): ?array
+    private function customerState(Request $request, ClubComputer $computer, ?CarbonInterface $logoutAt = null): ?array
     {
         $user = $this->signedInCustomer($request, $computer);
         if ($user === null) {
@@ -353,6 +359,7 @@ class ClubComputerController extends Controller
             'bonus_balance' => (float) ($balance?->bonus_balance ?? 0),
             'friend_requests' => Friendship::query()->where('addressee_id', $user->getKey())->whereNull('accepted_at')->count(),
             'chat_last_staff_id' => (int) ChatMessage::query()->where('customer_id', $user->getKey())->where('from_staff', true)->max('id'),
+            'logout_at' => $logoutAt?->utc()->format('Y-m-d\TH:i:s.vP'),
         ];
     }
 

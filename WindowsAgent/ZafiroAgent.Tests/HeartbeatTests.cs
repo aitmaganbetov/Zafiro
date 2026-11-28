@@ -132,6 +132,24 @@ public sealed class HeartbeatTests : IDisposable
         Assert.Equal(new CustomerState(1500.5m, 200m, 2, 77), heartbeat.Customer);
     }
 
+    [Theory]
+    [InlineData("\"2026-11-28T10:05:00.000+00:00\"", true)]
+    [InlineData("null", false)]
+    public async Task HeartbeatReadsTheServerSignOutDeadline(string logoutAt, bool hasDeadline)
+    {
+        var handler = new StubHandler((_, _) => StubHandler.Json(HttpStatusCode.OK,
+            """{"computer_id":45,"status":"online","customer":{"user_id":9,"balance":0,"bonus_balance":0,"friend_requests":0,"chat_last_staff_id":0,"logout_at":""" + logoutAt + "}}"));
+        var api = new ZafiroApiClient(new HttpClient(handler), () => Now);
+        var session = new ClubSession(1, "Club", new Uri("https://zafiro.kz/api/"), Token, Now.AddDays(1));
+        var request = new HeartbeatRequest(ComputerState.Idle, null, "1.2.3", "TEST-PC", HardwareSnapshot.Empty);
+
+        var customer = (await api.SendHeartbeatAsync(session, 45, request, CancellationToken.None, "device-token")).Customer!;
+
+        // The field is there: the server counts the sign-out itself (null — no deadline now).
+        Assert.True(customer.LogoutReported);
+        Assert.Equal(hasDeadline ? new DateTimeOffset(2026, 11, 28, 10, 5, 0, TimeSpan.Zero) : null, customer.LogoutAtUtc);
+    }
+
     [Fact]
     public async Task DeviceHeartbeat_WithoutCustomerBlock_LeavesItEmpty()
     {
