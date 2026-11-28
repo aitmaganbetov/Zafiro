@@ -10,7 +10,7 @@ namespace ZafiroAgent.Views
 {
     /// <summary>
     /// Уведомления в правом верхнем углу экрана поверх игр и окна входа: время сессии, сообщения
-    /// из чата и с карты клуба. Окно без фокуса — игра не сворачивается; звук Windows. Несколько
+    /// из чата и с карты клуба. Поверх игры в эксклюзивном полноэкранном режиме — только звук. Окно без фокуса — игра не сворачивается; звук Windows. Несколько
     /// уведомлений стоят друг под другом; новое того же вида заменяет прежнее. Закрываются щелчком
     /// или сами.
     /// </summary>
@@ -39,12 +39,25 @@ namespace ZafiroAgent.Views
 
         public static void Show(Kind kind, string? title, string text)
         {
+            // Игра «На весь экран»: окна поверх неё не видно, и оно может свернуть игру — только звук.
+            if (Infrastructure.FullScreenGame.Running())
+            {
+                Services.SafeLog.Write("[Notice] " + kind + ": full-screen game, sound only");
+                PlaySound(kind);
+                return;
+            }
+
             foreach (var same in Open.ToArray())
                 if (same._kind == kind) same.Close();
 
             var notice = new CornerNotice(kind, title, text);
             Open.Add(notice);
             notice.Show();
+            PlaySound(kind);
+        }
+
+        private static void PlaySound(Kind kind)
+        {
             try
             {
                 (kind switch
