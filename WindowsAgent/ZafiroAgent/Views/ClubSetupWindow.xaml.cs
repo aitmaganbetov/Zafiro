@@ -123,7 +123,6 @@ namespace ZafiroAgent.Views
                 _guestTick.Stop();
                 _powerArmTimer.Stop();
                 _guestOverlay?.Close();
-                CornerNotice.ReservedTop = 0;
                 L.Changed -= OnLanguageChanged;
                 InputLanguageManager.Current.InputLanguageChanged -= OnInputLanguageChanged;
             };
@@ -841,7 +840,7 @@ namespace ZafiroAgent.Views
                             if (!PowerControl.Run(command == "restart"))
                                 ErrorText.Text = L.T("Windows не дал выключить ПК. Обратитесь к администратору клуба.");
                         }
-                        if (_setup.TakeStaffMessage() is { } message) CornerNotice.Show(CornerNotice.Kind.StaffMessage, L.T("Сообщение администратора"), message);
+                        if (_setup.TakeStaffMessage() is not null) Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.StaffMessage);
                         // Клуб включил QR, пока экран входа открыт: код появляется без перезапуска.
                         if (_relogin && _setup.QrLoginEnabled == true && !_qrRunning) _ = RunQrLoginAsync();
                     }
@@ -895,7 +894,6 @@ namespace ZafiroAgent.Views
             _guestTick.Stop();
             _guestOverlay?.Close();
             _guestOverlay = null;
-            CornerNotice.ReservedTop = 0;
             try { SHMinimizeAll(); } catch (Exception ex) { SafeLog.Write("[Guest] could not minimize windows: " + ex.Message); }
             WindowState = WindowState.Maximized;
             Topmost = App.Instance.KioskEnabled;
@@ -906,7 +904,7 @@ namespace ZafiroAgent.Views
         }
 
         /// <summary>
-        /// За 10, 5, 3 и 1 минуту до конца гостевой сессии — уведомление со звуком, каждое один раз.
+        /// За 10, 5, 3 и 1 минуту до конца гостевой сессии — звук, каждый один раз.
         /// Время продлили — отсчёт заново, но без уведомления сразу после покупки.
         /// </summary>
         private void WarnGuestTime(TimeSpan left)
@@ -925,8 +923,7 @@ namespace ZafiroAgent.Views
             if (reached >= _guestWarnedMinutes) return;
 
             _guestWarnedMinutes = reached;
-            var count = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
-            CornerNotice.Show(CornerNotice.Kind.SessionTime, null, L.T("До конца сессии осталось :count мин.", ("count", count)));
+            Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionTime);
         }
 
         private void ShowGuestTime()
@@ -936,8 +933,7 @@ namespace ZafiroAgent.Views
             if (left <= TimeSpan.Zero)
             {
                 EndGuestSession();
-                // После окна входа: уведомление должно быть поверх него.
-                CornerNotice.Show(CornerNotice.Kind.SessionOver, null, L.T("Ваша сессия закончилась"));
+                Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionOver);
                 return;
             }
             WarnGuestTime(left);
@@ -966,12 +962,7 @@ namespace ZafiroAgent.Views
                 Left = area.Right - 300,
                 Top = area.Top + 12
             };
-            _guestOverlay.Loaded += (_, _) =>
-            {
-                _guestOverlay.Left = area.Right - _guestOverlay.ActualWidth - 12;
-                // Уведомления встают под таймером гостевой сессии.
-                CornerNotice.ReservedTop = _guestOverlay.ActualHeight;
-            };
+            _guestOverlay.Loaded += (_, _) => _guestOverlay.Left = area.Right - _guestOverlay.ActualWidth - 12;
             _guestOverlay.Show();
         }
 

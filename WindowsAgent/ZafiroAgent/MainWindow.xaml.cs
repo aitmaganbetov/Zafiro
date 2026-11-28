@@ -333,7 +333,7 @@ namespace ZafiroAgent
                     {
                         if (hb.PowerCommand is "service") App.Instance.ExitForStaff("technical mode from the panel");
                         else if (hb.PowerCommand is { } command) _ = RunStaffPowerCommandAsync(command);
-                        if (hb.StaffMessage is { } message) Views.CornerNotice.Show(Views.CornerNotice.Kind.StaffMessage, L.T("Сообщение администратора"), message);
+                        if (hb.StaffMessage is not null) Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.StaffMessage);
                         if (hb.ServerTimeUtc is { } serverTime) _clockOffset = serverTime - DateTimeOffset.UtcNow;
                         SyncSessionWithServer(hb);
                         if (hb.Customer is { } customer)
@@ -442,8 +442,7 @@ namespace ZafiroAgent
             }
             RestoreFromTray(); // также включает блокировку клавиш и окно поверх всех
             ScheduleAfterSessionAction();
-            // После агента: уведомление должно быть поверх его окна.
-            if (timeIsUp) Views.CornerNotice.Show(Views.CornerNotice.Kind.SessionOver, null, L.T("Ваша сессия закончилась"));
+            if (timeIsUp) Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionOver);
         }
 
         private static bool IsPowerAction(string action) => action is "restart" or "shutdown";
@@ -559,7 +558,7 @@ namespace ZafiroAgent
         }
 
         /// <summary>
-        /// За 10, 5, 3 и 1 минуту до конца — уведомление со звуком, каждое один раз. Время продлили —
+        /// За 10, 5, 3 и 1 минуту до конца — звук, каждый один раз. Время продлили —
         /// отсчёт заново, но без уведомления сразу после покупки.
         /// </summary>
         private void WarnSessionTime()
@@ -579,8 +578,7 @@ namespace ZafiroAgent
             if (reached >= _warnedMinutes) return;
 
             _warnedMinutes = reached;
-            var count = Math.Max(1, (int)Math.Ceiling(left.TotalMinutes));
-            Views.CornerNotice.Show(Views.CornerNotice.Kind.SessionTime, null, L.T("До конца сессии осталось :count мин.", ("count", count)));
+            Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.SessionTime);
         }
 
         // 401: вход обновляется один раз; повторный 401 после нового входа цикл не запускает.
@@ -928,7 +926,7 @@ namespace ZafiroAgent
             _chatStaffSeen = seen;
             // Агент открыт перед клиентом: ответ и так виден в чате.
             if (!string.IsNullOrWhiteSpace(latest) && !(IsActive && WindowState != WindowState.Minimized))
-                Views.CornerNotice.Show(Views.CornerNotice.Kind.Chat, L.T("Новое сообщение в чате"), latest.Length > 300 ? latest[..300] + "…" : latest);
+                Infrastructure.NoticeSound.Play(Infrastructure.NoticeSound.Kind.Chat);
         }
 
         /// <summary>Выбор клиента на странице: main или bonus; иначе null (сервер возьмёт как раньше).</summary>
