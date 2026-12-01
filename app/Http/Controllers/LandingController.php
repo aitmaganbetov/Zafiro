@@ -49,11 +49,10 @@ class LandingController extends Controller
         ]);
     }
 
-    /** @return array{trialDays: int, downloadUrl: string} */
+    /** @return array{downloadUrl: string} */
     private function data(): array
     {
         return [
-            'trialDays' => (int) (SaasPlan::query()->where('is_active', true)->max('trial_days') ?: 14),
             'downloadUrl' => $this->agent->downloadUrl() ?? self::AGENT_DOWNLOAD,
         ];
     }

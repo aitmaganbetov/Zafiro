@@ -15,7 +15,7 @@
 <section class="mx-auto max-w-6xl px-4 pb-12 pt-14 text-center sm:px-6 lg:pt-20">
     <p class="text-sm font-semibold uppercase tracking-[0.2em] text-[#e6005e]">{{ __('Тарифы') }}</p>
     <h1 class="mx-auto mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">{{ __('Простая подписка для клуба') }}</h1>
-    <p class="mx-auto mt-6 max-w-2xl text-lg text-gray-600">{{ __('Начните с :days дней бесплатно, без карты и договора. Все возможности Zafiro — в любом тарифе.', ['days' => $trialDays]) }}</p>
+    <p class="mx-auto mt-6 max-w-2xl text-lg text-gray-600">{{ __('Без карты и договора. Все возможности Zafiro — в любом тарифе.') }}</p>
 </section>
 
 <section class="pb-16">
@@ -34,9 +34,6 @@
                         <span class="text-4xl font-extrabold">{{ __('По запросу') }}</span>
                     @endif
                 </p>
-                @if($plan->trial_days > 0)
-                    <p class="mt-2 text-sm text-[#e6005e]">{{ $free ? trans_choice(':count день|:count дня|:count дней', $plan->trial_days) : trans_choice(':count день бесплатно|:count дня бесплатно|:count дней бесплатно', $plan->trial_days) }}</p>
-                @endif
                 <ul class="mt-6 flex-1 space-y-3 text-sm text-gray-700">
                     @forelse($plan->features ?? [] as $feature)
                         <li class="flex gap-2"><i class="fas fa-check mt-1 text-xs text-[#e6005e]" aria-hidden="true"></i><span>{{ $feature }}</span></li>

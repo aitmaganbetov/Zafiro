@@ -86,7 +86,7 @@
         <section class="px-4 pb-24 sm:px-6">
             <div class="mx-auto max-w-6xl overflow-hidden rounded-3xl bg-gradient-to-br from-[#ff0169] to-[#b0004a] p-10 text-center text-white shadow-2xl shadow-[#ff0169]/30 sm:p-14">
                 <h2 class="text-3xl font-extrabold sm:text-4xl">{{ __('Готовы навести порядок в клубе?') }}</h2>
-                <p class="mx-auto mt-4 max-w-xl text-white/85">{{ __('Подключите клуб сегодня — :days дней бесплатно, без карты и договора.', ['days' => $trialDays]) }}</p>
+                <p class="mx-auto mt-4 max-w-xl text-white/85">{{ __('Подключите клуб сегодня — без карты и договора.') }}</p>
                 <a href="{{ auth()->check() ? route('dashboard') : route('auth.show-register') }}" class="mt-8 inline-block rounded-xl bg-white px-7 py-3 font-semibold text-[#d90058] hover:bg-white/90">{{ auth()->check() ? __('Открыть панель') : __('Зарегистрировать клуб') }}</a>
             </div>
         </section>

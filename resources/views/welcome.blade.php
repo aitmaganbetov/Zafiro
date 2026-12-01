@@ -6,7 +6,7 @@
 @section('content')
 @php
     $steps = [
-        [__('Зарегистрируйте клуб'), __(':days дней бесплатно, без карты и договора.', ['days' => $trialDays])],
+        [__('Зарегистрируйте клуб'), __('Без карты и договора — подключение займёт один вечер.')],
         [__('Нарисуйте зал'), __('Создайте зоны, расставьте ПК на карте и задайте тарифы.')],
         [__('Установите агент'), __('Запустите установщик на ПК и введите ключ клуба — ПК появится на карте.')],
     ];
@@ -15,7 +15,7 @@
         [__('Что если пропадёт интернет?'), __('Оплаченная сессия продолжается, а агент сам переподключится к серверу, когда связь вернётся.')],
         [__('Подходит для бездисковой системы?'), __('Да. Агент ставится в образ суперклиента, и каждый ПК после загрузки сам получает свой номер.')],
         [__('Клиент может обойти блокировку?'), __('Агент работает со службой Windows, закрывается только по PIN-коду сотрудника и сам запускается снова.')],
-        [__('Сколько это стоит?'), __('Первые :days дней бесплатно. Стоимость подписки зависит от количества ПК — напишите нам.', ['days' => $trialDays])],
+        [__('Сколько это стоит?'), __('Стоимость подписки зависит от количества ПК — напишите нам.')],
     ];
 @endphp
     {{-- Hero --}}
@@ -28,13 +28,12 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-xl bg-[#ff0169] px-6 py-3 font-semibold shadow-xl shadow-[#ff0169]/30 hover:bg-[#e6005e] text-white">{{ __('Открыть панель') }}</a>
                 @else
-                    <a href="{{ route('auth.show-register') }}" class="rounded-xl bg-[#ff0169] px-6 py-3 font-semibold shadow-xl shadow-[#ff0169]/30 hover:bg-[#e6005e] text-white">{{ __(':days дней бесплатно', ['days' => $trialDays]) }}</a>
+                    <a href="{{ route('auth.show-register') }}" class="rounded-xl bg-[#ff0169] px-6 py-3 font-semibold shadow-xl shadow-[#ff0169]/30 hover:bg-[#e6005e] text-white">{{ __('Зарегистрировать клуб') }}</a>
                 @endauth
                 <a href="{{ route('product.features') }}" class="rounded-xl border border-gray-300 px-6 py-3 font-semibold text-gray-800 hover:border-gray-400">{{ __('Посмотреть возможности') }}</a>
             </div>
-            <dl class="mt-10 grid max-w-lg grid-cols-3 gap-4 text-center sm:text-left">
+            <dl class="mt-10 grid max-w-sm grid-cols-2 gap-4 text-center sm:text-left">
                 <div><dt class="text-sm text-gray-500">{{ __('Запуск') }}</dt><dd class="text-xl font-bold">{{ __('1 вечер') }}</dd></div>
-                <div><dt class="text-sm text-gray-500">{{ __('Пробный период') }}</dt><dd class="text-xl font-bold">{{ trans_choice(':count день|:count дня|:count дней', $trialDays) }}</dd></div>
                 <div><dt class="text-sm text-gray-500">{{ __('Сервер') }}</dt><dd class="text-xl font-bold">{{ __('в облаке') }}</dd></div>
             </dl>
         </div>
