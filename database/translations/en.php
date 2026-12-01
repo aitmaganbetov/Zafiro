@@ -2436,6 +2436,13 @@ return [
         'Без тарифа после сессии' => 'No tariff since the session ended',
         ':count мин.' => ':count min',
         'Не выводится' => 'Not signed out',
+        'Фото товара' => 'Product photo',
+        'PNG или JPEG, до 2 МБ.' => 'PNG or JPEG, up to 2 MB.',
+        'PNG или JPEG, до 2 МБ. Новое фото заменит текущее.' => 'PNG or JPEG, up to 2 MB. A new photo replaces the current one.',
+        'Изменить товар' => 'Edit product',
+        'Остаток меняется только через движение товара' => 'Stock changes only through stock movements',
+        'Удалить фото' => 'Remove photo',
+        'Товар «:product» сохранён.' => 'Product “:product” saved.',
     ],
     'pagination' => [
         'previous' => '&laquo; Previous',

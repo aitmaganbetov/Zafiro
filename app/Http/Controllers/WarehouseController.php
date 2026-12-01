@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\ProductResource;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\StockMovement;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class WarehouseController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(Request $request): View
     {
         $products = Product::query()
             ->select(['id', 'name', 'quantity'])
             ->orderBy('name')
             ->get();
         $stock = Product::query()
-            ->select(['id', 'sku', 'name', 'category', 'price', 'quantity'])
+            ->select(['id', 'sku', 'name', 'category', 'product_category_id', 'price', 'quantity', 'image_path'])
             ->orderBy('name')
             ->paginate(50);
 
@@ -30,6 +32,7 @@ class WarehouseController extends Controller
         return view('warehouse', [
             'products' => $products,
             'stock' => $stock,
+            'images' => $stock->getCollection()->mapWithKeys(fn (Product $product): array => [$product->id => ProductResource::imageUrl($product, $request)]),
             'categories' => ProductCategory::query()->withCount('products')->orderBy('name')->get(),
             'movements' => $movements,
         ]);

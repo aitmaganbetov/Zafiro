@@ -42,9 +42,40 @@
     <div id="product-modal" class="warehouse-modal fixed inset-0 hidden items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm">
         <div class="warehouse-dialog product" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
             <div class="warehouse-dialog-head"><div class="warehouse-dialog-heading"><span class="warehouse-dialog-icon"><i class="fas fa-box-open"></i></span><div><h3 id="product-modal-title" class="warehouse-dialog-title">{{ __('Новый товар') }}</h3><p class="warehouse-dialog-subtitle">{{ __('Заполните данные и начальный остаток') }}</p></div></div><button type="button" data-close-modal class="warehouse-modal-close"><i class="fas fa-times"></i></button></div>
-            <form action="{{ route('warehouse.products.store') }}" method="POST" class="warehouse-form">@csrf<input type="hidden" name="form_type" value="product"><div class="warehouse-form-grid"><div class="warehouse-field"><label>{{ __('SKU / артикул') }}</label><input type="text" name="sku" value="{{ old('sku') }}" maxlength="100" required placeholder="{{ __('Например: DRK-001') }}"></div><div class="warehouse-field"><label>{{ __('Название товара') }}</label><input type="text" name="name" value="{{ old('form_type') === 'product' ? old('name') : '' }}" maxlength="150" required placeholder="{{ __('Введите название') }}"></div><div class="warehouse-field"><label>{{ __('Категория') }}</label><select name="product_category_id" required><option value="">{{ __('Выберите категорию') }}</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected((int)old('product_category_id') === $category->id)>{{ $category->name }}</option>@endforeach</select></div><div class="warehouse-field"><label>{{ __('Цена, KZT') }}</label><input type="number" name="price" value="{{ old('price') }}" min="0" step="0.01" required placeholder="0.00"></div><div class="warehouse-field"><label>{{ __('Начальный остаток') }}</label><input type="number" name="quantity" value="{{ old('quantity',0) }}" min="0" required placeholder="0"></div></div><div class="warehouse-form-actions"><button type="button" data-close-modal class="warehouse-button cancel">{{ __('Отмена') }}</button><button class="warehouse-button save">{{ __('Создать товар') }}</button></div></form>
+            <form action="{{ route('warehouse.products.store') }}" method="POST" enctype="multipart/form-data" class="warehouse-form">@csrf<input type="hidden" name="form_type" value="product"><div class="warehouse-form-grid"><div class="warehouse-field"><label>{{ __('SKU / артикул') }}</label><input type="text" name="sku" value="{{ old('form_type') === 'product' ? old('sku') : '' }}" maxlength="100" required placeholder="{{ __('Например: DRK-001') }}"></div><div class="warehouse-field"><label>{{ __('Название товара') }}</label><input type="text" name="name" value="{{ old('form_type') === 'product' ? old('name') : '' }}" maxlength="150" required placeholder="{{ __('Введите название') }}"></div><div class="warehouse-field"><label>{{ __('Категория') }}</label><select name="product_category_id" required><option value="">{{ __('Выберите категорию') }}</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('form_type') === 'product' && (int)old('product_category_id') === $category->id)>{{ $category->name }}</option>@endforeach</select></div><div class="warehouse-field"><label>{{ __('Цена, KZT') }}</label><input type="number" name="price" value="{{ old('form_type') === 'product' ? old('price') : '' }}" min="0" step="0.01" required placeholder="0.00"></div><div class="warehouse-field"><label>{{ __('Начальный остаток') }}</label><input type="number" name="quantity" value="{{ old('form_type') === 'product' ? old('quantity', 0) : 0 }}" min="0" required placeholder="0"></div><div class="warehouse-field"><label for="product-image">{{ __('Фото товара') }}</label><input id="product-image" type="file" name="image" accept="image/png,image/jpeg"><p class="warehouse-hint">{{ __('PNG или JPEG, до 2 МБ.') }}</p></div></div><div class="warehouse-form-actions"><button type="button" data-close-modal class="warehouse-button cancel">{{ __('Отмена') }}</button><button class="warehouse-button save">{{ __('Создать товар') }}</button></div></form>
         </div>
     </div>
+
+    @php($canEdit = $currentMembership->hasPermission('warehouse.update'))
+    @if($canEdit)
+    <div id="edit-modal" class="warehouse-modal fixed inset-0 hidden items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm">
+        <div class="warehouse-dialog product" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+            <div class="warehouse-dialog-head"><div class="warehouse-dialog-heading"><span class="warehouse-dialog-icon"><i class="fas fa-pen"></i></span><div><h3 id="edit-modal-title" class="warehouse-dialog-title">{{ __('Изменить товар') }}</h3><p class="warehouse-dialog-subtitle">{{ __('Остаток меняется только через движение товара') }}</p></div></div><button type="button" data-close-modal class="warehouse-modal-close"><i class="fas fa-times"></i></button></div>
+            <form method="POST" enctype="multipart/form-data" class="warehouse-form" data-edit-form>
+                @csrf @method('PATCH')
+                <input type="hidden" name="form_type" value="edit">
+                <input type="hidden" name="edit_product_id">
+                <input type="hidden" name="page" value="{{ $stock->currentPage() }}">
+                <div class="warehouse-form-grid">
+                    <div class="warehouse-field"><label for="edit-sku">{{ __('SKU / артикул') }}</label><input id="edit-sku" type="text" name="sku" maxlength="100" required></div>
+                    <div class="warehouse-field"><label for="edit-name">{{ __('Название товара') }}</label><input id="edit-name" type="text" name="name" maxlength="150" required></div>
+                    <div class="warehouse-field"><label for="edit-category">{{ __('Категория') }}</label><select id="edit-category" name="product_category_id" required>@foreach($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach</select></div>
+                    <div class="warehouse-field"><label for="edit-price">{{ __('Цена, KZT') }}</label><input id="edit-price" type="number" name="price" min="0" step="0.01" required></div>
+                    <div class="warehouse-field warehouse-photo">
+                        <img src="" alt="" width="72" height="72" data-edit-preview>
+                        <div>
+                            <label for="edit-image">{{ __('Фото товара') }}</label>
+                            <input id="edit-image" type="file" name="image" accept="image/png,image/jpeg">
+                            <p class="warehouse-hint">{{ __('PNG или JPEG, до 2 МБ. Новое фото заменит текущее.') }}</p>
+                            <label class="warehouse-check" data-edit-remove><input type="checkbox" name="remove_image" value="1"> {{ __('Удалить фото') }}</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="warehouse-form-actions"><button type="button" data-close-modal class="warehouse-button cancel">{{ __('Отмена') }}</button><button class="warehouse-button save">{{ __('Сохранить') }}</button></div>
+            </form>
+        </div>
+    </div>
+    @endif
 
     <div class="mb-6 animate-slide rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
         <h3 class="mb-4 text-xl font-bold text-gray-900 dark:text-white">{{ __('Движение товара') }}</h3>
@@ -120,6 +151,7 @@
                         <th class="px-3 py-3 text-left font-semibold text-gray-700 dark:text-gray-300">{{ __('Категория') }}</th>
                         <th class="px-3 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">{{ __('Цена') }}</th>
                         <th class="px-3 py-3 text-right font-semibold text-gray-700 dark:text-gray-300">{{ __('Остаток') }}</th>
+                        @if($canEdit)<th class="px-3 py-3"><span class="sr-only">{{ __('Действия') }}</span></th>@endif
                     </tr>
                 </thead>
                 <tbody>
@@ -127,7 +159,7 @@
                         <tr class="border-b border-gray-100 transition last:border-0 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50">
                             <td class="px-3 py-3">
                                 <img
-                                    src="{{ asset('images/product-placeholder.svg') }}"
+                                    src="{{ $images[$product->id] }}"
                                     alt="{{ $product->name }}"
                                     width="56"
                                     height="56"
@@ -139,6 +171,11 @@
                             <td class="px-3 py-4 text-gray-600 dark:text-gray-400">{{ $product->category }}</td>
                             <td class="px-3 py-4 text-right font-semibold text-gray-900 dark:text-gray-100">{{ number_format((float) $product->price, 0, ',', ' ') }} KZT</td>
                             <td class="px-3 py-4 text-right font-semibold {{ $product->quantity <= 10 ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400' }}">{{ $product->quantity }}</td>
+                            @if($canEdit)
+                                <td class="px-3 py-4 text-right">
+                                    <button type="button" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800" data-edit-product="{{ $product->id }}" data-product="{{ json_encode(['id' => $product->id, 'action' => route('warehouse.products.update', $product), 'sku' => $product->sku, 'name' => $product->name, 'category' => $product->product_category_id, 'price' => (string) $product->price, 'image' => $images[$product->id], 'has_image' => filled($product->image_path) && ! str_ends_with($images[$product->id], '/images/product-placeholder.svg')]) }}"><i class="fas fa-pen" aria-hidden="true"></i> {{ __('Изменить') }}</button>
+                                </td>
+                            @endif
                         </tr>
                     @endforeach
                 </tbody>
@@ -210,8 +247,31 @@
     document.querySelectorAll('[data-close-modal]').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.warehouse-modal'))));
     modals.forEach(modal => modal.addEventListener('click', event => { if (event.target === modal) closeModal(modal); }));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') modals.forEach(closeModal); });
+    const editForm = document.querySelector('[data-edit-form]');
+    const openEdit = (product, old = null) => {
+        const values = {...product, ...(old || {})};
+        editForm.action = product.action;
+        editForm.elements.edit_product_id.value = product.id;
+        editForm.elements.sku.value = values.sku;
+        editForm.elements.name.value = values.name;
+        editForm.elements.product_category_id.value = String(values.category);
+        editForm.elements.price.value = values.price;
+        editForm.elements.image.value = '';
+        editForm.elements.remove_image.checked = false;
+        editForm.querySelector('[data-edit-preview]').src = product.image;
+        editForm.querySelector('[data-edit-remove]').style.display = product.has_image ? '' : 'none';
+        openModal('edit-modal');
+    };
+    document.querySelectorAll('[data-edit-product]').forEach(button => button.addEventListener('click', () => openEdit(JSON.parse(button.dataset.product))));
     @if($errors->any() && in_array(old('form_type'), ['category', 'product'], true))
         openModal(@json(old('form_type').'-modal'));
+    @elseif($errors->any() && old('form_type') === 'edit')
+        @php($editOld = ['id' => (int) old('edit_product_id'), 'sku' => old('sku'), 'name' => old('name'), 'category' => old('product_category_id'), 'price' => old('price')])
+        {
+            const old = {{ Js::from($editOld) }};
+            const button = document.querySelector(`[data-edit-product="${old.id}"]`);
+            if (button && editForm) openEdit(JSON.parse(button.dataset.product), {sku: old.sku, name: old.name, category: old.category, price: old.price});
+        }
     @endif
 })();
 </script>

@@ -13,7 +13,7 @@ class UpdateProductAction
 {
     public function __construct(private ActivityLogger $activity, private WebhookDispatcher $webhooks) {}
 
-    /** @param  array{sku?: string, name?: string, product_category_id?: int, price?: numeric}  $data */
+    /** @param  array{sku?: string, name?: string, product_category_id?: int, price?: numeric, image_path?: string|null}  $data */
     public function handle(Product $product, array $data, int $userId): Product
     {
         return DB::transaction(function () use ($product, $data, $userId): Product {

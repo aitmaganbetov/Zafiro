@@ -286,6 +286,44 @@ body {
     background: #fff
 }
 
+.warehouse-hint {
+    margin-top: 6px;
+    color: #6f7571;
+    font-size: 12px
+}
+
+.warehouse-photo {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: flex-start;
+    gap: 16px
+}
+
+.warehouse-photo img {
+    flex: none;
+    width: 72px;
+    height: 72px;
+    border-radius: 12px;
+    object-fit: cover
+}
+
+.warehouse-photo > div {
+    flex: 1;
+    min-width: 0
+}
+
+.warehouse-field .warehouse-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-weight: 500
+}
+
+.warehouse-field .warehouse-check input {
+    width: auto
+}
+
 .warehouse-form-actions {
     display: flex;
     justify-content: flex-end;

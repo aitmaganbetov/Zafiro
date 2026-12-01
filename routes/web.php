@@ -27,6 +27,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductDeleteController;
+use App\Http\Controllers\ProductUpdateController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\QrLoginController;
 use App\Http\Controllers\ResellerController;
@@ -241,6 +242,7 @@ Route::middleware(['auth', 'current-club'])->group(function () {
         Route::patch('/club-computers/{clubComputer}/layout', ClubComputerController::class)->name('club-computers.layout');
         Route::post('/warehouse/stock-movements', StockMovementController::class)->name('warehouse.stock-movements.store');
         Route::post('/warehouse/products', ProductController::class)->name('warehouse.products.store');
+        Route::patch('/warehouse/products/{product}', ProductUpdateController::class)->name('warehouse.products.update');
         Route::post('/warehouse/categories', ProductCategoryController::class)->name('warehouse.categories.store');
         Route::get('/settings', fn () => redirect()->route('settings.club'))->name('settings');
         Route::get('/settings/club', [SettingsController::class, 'club'])->name('settings.club');

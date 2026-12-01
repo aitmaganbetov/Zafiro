@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Services\CurrentClub;
+use App\Services\ProductImages;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,7 @@ class StoreProductRequest extends FormRequest
             'product_category_id' => ['required', 'integer', Rule::exists((new ProductCategory)->getTable(), 'id')->where('club_id', app(CurrentClub::class)->id())],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'image' => ProductImages::RULES,
         ];
     }
 }

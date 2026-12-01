@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['sku', 'name', 'category', 'product_category_id', 'price', 'quantity'])]
+#[Fillable(['sku', 'name', 'category', 'product_category_id', 'price', 'quantity', 'image_path'])]
 class Product extends Model
 {
     use BelongsToClub, UsesClubTimezone;
