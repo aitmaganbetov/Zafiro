@@ -109,7 +109,7 @@
             <!-- Картинка клуба — на всё окно; форма входа справа сверху поверх неё, без своего фона. -->
             <Grid Grid.Column="0" Grid.ColumnSpan="2">
                 <!-- Картинку клуба (настройки клуба → «Картинка экрана входа») окно подставляет вместо этой. -->
-                <Image x:Name="SignInImage" Source="pack://siteoforigin:,,,/Frontend/gaming-setup.jpg" Stretch="UniformToFill"/>
+                <Image x:Name="SignInImage" Source="pack://siteoforigin:,,,/Frontend/signin-default.jpg" Stretch="UniformToFill"/>
                 <Rectangle>
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
