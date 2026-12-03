@@ -50,9 +50,6 @@
     <h5 id="translation-files-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Экспорт и импорт переводов') }}</h5>
     <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('Выгрузите язык в CSV, переведите столбец с кодом языка в Excel или Google Таблицах и загрузите файл обратно. Пустые ячейки ничего не удаляют.') }}</p>
 
-    @if($errors->has('file') || $errors->has('language'))
-        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first('file') ?: $errors->first('language') }}</div>
-    @endif
     @if(session('import_invalid_count'))
         <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
             <p class="font-medium">{{ trans_choice('Пропущена :count строка: подстановки (:name и т. п.) в переводе не совпадают с оригиналом.|Пропущено :count строки: подстановки (:name и т. п.) в переводе не совпадают с оригиналом.|Пропущено :count строк: подстановки (:name и т. п.) в переводе не совпадают с оригиналом.', session('import_invalid_count')) }}</p>

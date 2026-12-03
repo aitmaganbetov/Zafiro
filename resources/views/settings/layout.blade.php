@@ -51,12 +51,6 @@
 
         {{-- Each section of a page is its own card (<x-settings.card>). --}}
         <div class="min-w-0 space-y-6">
-            @if (session('status'))
-                <div class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
-                    {{ session('status') }}
-                </div>
-            @endif
-
             @hasSection('settings-content')
             <form action="{{ route('settings.save') }}" method="POST" class="space-y-6">
                 @csrf

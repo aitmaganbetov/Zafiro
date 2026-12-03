@@ -17,7 +17,6 @@
         </div>
     </div>
 
-    @if(session('status'))<div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">{{ session('status') }}</div>@endif
 
     <dialog id="user-create-dialog" class="user-create-dialog" @if($errors->any()) data-open-on-load @endif>
         <div class="user-create-dialog-shell">
@@ -26,7 +25,6 @@
                 <button type="button" data-close-user-dialog class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" aria-label="{{ __('Закрыть') }}"><i class="fas fa-times"></i></button>
             </header>
             <div class="user-create-dialog-body">
-                @if($errors->any())<div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">{{ $errors->first() }}</div>@endif
                 <form action="{{ route('users.store') }}" method="POST" class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     @csrf
                     <div><label for="new-user-name" class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Имя') }}</label><input id="new-user-name" name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" class="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-white"></div>

@@ -2,7 +2,6 @@
 @section('title',__('Регистрация'))
 @section('content')
 <div class="auth-card-head"><h2>{{ __('Создать аккаунт') }}</h2><p>{{ __('Заполните данные для регистрации в системе') }}</p></div>
-@if($errors->any())<div class="auth-errors">{{ $errors->first() }}</div>@endif
 <form action="{{ route('auth.register') }}" method="POST" class="auth-form">@csrf
 <div class="auth-field"><label for="name">{{ __('Имя') }}</label><div class="auth-input-wrap"><i class="fas fa-user"></i><input type="text" id="name" name="name" value="{{ old('name') }}" required placeholder="{{ __('Ваше имя') }}"></div>@error('name')<p class="auth-error-text">{{ $message }}</p>@enderror</div>
 <div class="auth-field"><label for="club_name">{{ __('Название клуба') }}</label><div class="auth-input-wrap"><i class="fas fa-building"></i><input type="text" id="club_name" name="club_name" value="{{ old('club_name') }}" required maxlength="255" placeholder="{{ __('Например, Zafiro Club') }}"></div>@error('club_name')<p class="auth-error-text">{{ $message }}</p>@enderror</div>

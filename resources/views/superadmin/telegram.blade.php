@@ -3,8 +3,6 @@
 
 @section('content')
 <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('Через Telegram Gateway клиенты и сотрудники сами восстанавливают пароль: «Забыли пароль?» на экране входа в агенте и на сайте, код придёт в Telegram на номер аккаунта. Каждый код платный — пополните баланс на gateway.telegram.org.') }}</p>
-@if(session('status'))<div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">{{ session('status') }}</div>@endif
-@if($errors->any())<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>@endif
 
 <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
     <h3 class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Восстановление пароля (Telegram Gateway)') }}</h3>

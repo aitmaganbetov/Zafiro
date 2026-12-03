@@ -12,7 +12,6 @@
 <x-settings.card id="club-about" aria-labelledby="club-about-title">
     <h5 id="club-about-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('О клубе') }}</h5>
     <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('Гости видят это на странице клуба в мобильном приложении. Город и адрес — в «Настройка клуба».') }}</p>
-    @if($errors->hasAny(['description', 'phone', 'hours', 'instagram']))<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>@endif
     <form method="POST" action="{{ route('settings.profile.update') }}" class="grid gap-4 md:grid-cols-3">
         @csrf
         <label class="md:col-span-3">
@@ -40,7 +39,6 @@
 <x-settings.card id="club-photos" aria-labelledby="club-photos-title">
     <h5 id="club-photos-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Фотографии') }}</h5>
     <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">{{ __('До :count фото зала, зон и входа: JPG, PNG или WebP, до 3 МБ. Первое фото — обложка клуба в списке.', ['count' => \App\Models\ClubPhoto::LIMIT]) }}</p>
-    @if($errors->has('photos') || $errors->has('photos.*'))<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first('photos') ?: collect($errors->get('photos.*'))->flatten()->first() }}</div>@endif
     @if($photos->isNotEmpty())
         <ul class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             @foreach($photos as $photo)

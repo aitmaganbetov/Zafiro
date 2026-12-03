@@ -5,22 +5,6 @@
 
 @section('content')
 <div class="p-6 lg:p-8">
-    @if (session('status'))
-        <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
-            {{ session('status') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">
-            <ul class="list-disc space-y-1 ps-5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="warehouse-catalog mb-6">
         <div class="warehouse-catalog-inner">
             <div><h3 class="warehouse-catalog-title">{{ __('Управление каталогом') }}</h3><p class="warehouse-catalog-meta">{{ __('Категорий: :categories · Товаров: :products', ['categories' => $categories->count(), 'products' => $products->count()]) }}</p></div>

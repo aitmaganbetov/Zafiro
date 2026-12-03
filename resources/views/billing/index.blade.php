@@ -9,8 +9,6 @@
 @endphp
 <div class="max-w-3xl p-6 lg:p-8">
     <h3 class="mb-6 text-xl font-semibold text-gray-900 dark:text-white">{{ __('Подписка клуба «:club»', ['club' => $currentClub->name]) }}</h3>
-    @if(session('success'))<div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700" role="status">{{ session('success') }}</div>@endif
-    @if($errors->any())<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>@endif
     @if($subscription)
         <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><dt class="text-sm text-gray-500">{{ __('План') }}</dt><dd class="mt-1 font-medium text-gray-900 dark:text-white">{{ __($subscription->plan->name) }}</dd></div>

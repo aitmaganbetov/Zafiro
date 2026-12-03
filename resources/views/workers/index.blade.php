@@ -15,8 +15,6 @@
         <a href="{{ route('users.index') }}" class="text-sm font-medium text-green-700 hover:underline dark:text-green-400">{{ __('Клиенты →') }}</a>
     </header>
 
-    @if(session('status'))<div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">{{ session('status') }}</div>@endif
-    @if($errors->any())<div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300" role="alert">{{ $errors->first() }}</div>@endif
     @if(session('invite_url'))<div class="mb-4 flex gap-2"><input id="club-invite-url" readonly value="{{ session('invite_url') }}" class="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"><button type="button" data-copy-invite class="min-h-10 rounded-lg border border-gray-300 px-4 text-sm font-medium dark:border-gray-700">{{ __('Копировать ссылку') }}</button></div>@endif
 
     @if($currentMembership->hasPermission('workers.create'))

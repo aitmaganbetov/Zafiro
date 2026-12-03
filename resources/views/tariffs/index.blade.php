@@ -13,12 +13,6 @@
         @if($currentMembership->hasPermission('tariffs.create'))<button id="open-tariff-dialog" type="button" class="tariff-add-button"><i class="fas fa-plus"></i>{{ __('Добавить тариф') }}</button>@endif
     </header>
 
-    @if (session('status'))
-        <div class="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 dark:border-green-800 dark:bg-green-900/20 dark:text-green-300">
-            {{ session('status') }}
-        </div>
-    @endif
-
     @php
         // Form values: the old input, else the tariff being edited, else the default.
         $value = fn (string $key, mixed $default = null): mixed => old($key, $editing !== null ? ($editingValues[$key] ?? $default) : $default);
@@ -33,9 +27,6 @@
                 <button type="button" data-close-tariff-dialog class="grid h-9 w-9 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800" aria-label="{{ __('Закрыть') }}"><i class="fas fa-times"></i></button>
             </header>
             <div class="tariff-dialog-body">
-                @if ($errors->any())
-                    <div class="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300">{{ $errors->first() }}</div>
-                @endif
         <form action="{{ $editing !== null ? route('tariffs.update', $editing) : route('tariffs.store') }}" method="POST" class="space-y-7">
             @csrf
             @if($editing !== null) @method('PATCH') @endif

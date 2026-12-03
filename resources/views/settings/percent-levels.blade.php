@@ -6,10 +6,8 @@
 @php
     $levels = old($field, $settings['finances'][$field] ?? []);
     $levels = is_array($levels) ? array_values($levels) : [];
-    $levelError = $errors->first($field) ?: $errors->first($field.'.*');
     $removeButton = 'h-10 w-10 rounded-lg text-gray-400 transition hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20';
 @endphp
-@if ($levelError)<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $levelError }}</div>@endif
 
 <div class="max-w-2xl" data-percent-levels="{{ $field }}" data-next-index="{{ count($levels) }}">
     <div class="mb-2 hidden grid-cols-[1fr_1fr_2.5rem] gap-3 text-xs font-semibold uppercase text-gray-500 sm:grid dark:text-gray-400">

@@ -23,12 +23,6 @@
         <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">{{ __('Не встраивайте ключи в мобильные приложения и сайты: мобильные приложения входят через аккаунт пользователя.') }}</p>
     </x-settings.card>
 
-    @if ($errors->any())
-        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300" role="alert">
-            @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
-        </div>
-    @endif
-
     @if (! empty($created['secret']))
         <div class="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-900/20" role="status">
             <p class="mb-2 font-semibold text-amber-900 dark:text-amber-200">

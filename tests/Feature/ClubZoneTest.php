@@ -206,7 +206,7 @@ test('computer details can be edited from the club map', function () {
         'club_zone_id' => $targetZone->id,
         'edit_mode' => 1,
     ])->assertSuccessful()
-        ->assertSee('id="computer-form-errors"', false)
+        ->assertSee('class="app-toast error"', false)
         ->assertSee('Это имя уже используется в клубе.')
         ->assertSee("document.getElementById('zone-modal').classList.remove('open')", false);
 });

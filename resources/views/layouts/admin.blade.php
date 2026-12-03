@@ -13,6 +13,7 @@
     
 </head>
 <body class="admin-body dark:bg-gray-950">
+    @include('partials.toasts')
     <div class="overlay" id="overlay"></div>
     <div class="admin-app">
         <script>try{if(localStorage.getItem('zafiro.sidebarCollapsed')==='1'&&!matchMedia('(max-width: 768px)').matches)document.currentScript.parentElement.classList.add('sidebar-collapsed')}catch(e){}</script>

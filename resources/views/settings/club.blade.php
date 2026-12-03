@@ -149,7 +149,6 @@
 <x-settings.card id="club-logo" aria-labelledby="club-logo-title">
     <h5 id="club-logo-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Логотип клуба') }}</h5>
     <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Логотип и название клуба показываются на свободных мониторах ПК, пока сессия не оплачена. PNG или JPG, до 1 МБ.') }}</p>
-    @error('logo')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
     <div class="flex flex-wrap items-center gap-4">
         <div class="flex h-24 w-40 items-center justify-center rounded-lg bg-black p-3">
             @if($currentClub->logoUrl())
@@ -178,7 +177,6 @@
 <x-settings.card id="signin-image" aria-labelledby="signin-image-title">
     <h5 id="signin-image-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Картинка экрана входа') }}</h5>
     <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Показывается слева на экране входа в агенте на ПК клуба вместо стандартной. Лучше горизонтальная, от 1280×720; PNG или JPG, до 3 МБ. На ПК появится в течение минуты.') }}</p>
-    @error('image')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
     <div class="flex flex-wrap items-center gap-4">
         <div class="flex h-28 w-48 items-center justify-center overflow-hidden rounded-lg bg-gray-900">
             @if($currentClub->signInImageUrl())
@@ -206,7 +204,6 @@
 <x-settings.card id="location" aria-labelledby="location-title">
     <h5 id="location-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Город и адрес') }}</h5>
     <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Гости видят клуб в мобильном приложении в списке клубов своего города. Без города клуба в списке нет.') }}</p>
-    @if($errors->hasAny(['city', 'address']))<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first('city') ?: $errors->first('address') }}</div>@endif
     <form method="POST" action="{{ route('settings.location') }}" class="flex flex-wrap items-end gap-3">
         @csrf
         <label class="min-w-0 flex-1 basis-48">
@@ -233,7 +230,6 @@
         <p class="mt-1 text-xs text-gray-500">{{ __('Сменить реселлера можно через поддержку Zafiro.') }}</p>
     @else
         <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Если вас подключил реселлер Zafiro, введите его код: подписка станет дешевле на его скидку. Код вводится один раз.') }}</p>
-        @error('reseller_code')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
         <form method="POST" action="{{ route('settings.reseller') }}" class="flex flex-wrap items-end gap-3">
             @csrf
             <label class="min-w-0 flex-1 basis-48">
@@ -248,7 +244,6 @@
 <x-settings.card id="timezone" aria-labelledby="timezone-title">
     <h5 id="timezone-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Часовой пояс') }}</h5>
     <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Все время в системе, отчёты «за сегодня» и часы в верхней панели показываются в этом поясе.') }}</p>
-    @error('timezone')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
     <form method="POST" action="{{ route('settings.timezone') }}" class="flex flex-wrap items-end gap-3">
         @csrf
         <label class="min-w-0 flex-1 basis-64">
@@ -275,7 +270,6 @@
         {{ $agentPinSetAt ? __('PIN задан :date', ['date' => $agentPinSetAt->format('d.m.Y H:i')]) : __('PIN не задан: закрыть агент на ПК сейчас нельзя.') }}
     </p>
     @if($canManageAgentPin)
-        @error('pin')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
         <form method="POST" action="{{ route('settings.agent-pin') }}" class="flex flex-wrap items-end gap-3" autocomplete="off">
             @csrf
             <label class="w-40"><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Новый PIN') }}</span>
@@ -290,7 +284,6 @@
     <h6 class="mb-2 mt-5 font-semibold text-gray-900 dark:text-white">{{ __('Время обслуживания ПК') }}</h6>
     <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">{{ __('Сколько минут сотрудник может работать на ПК после выхода из агента по PIN-коду или входа на ПК. Всё это время ПК отмечен на карте клуба как «Обслуживание», затем агент снова блокирует ПК.') }}</p>
     @if($canManageAgentPin)
-        @error('minutes')<div class="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $message }}</div>@enderror
         <form method="POST" action="{{ route('settings.agent-staff-time') }}" class="flex flex-wrap items-end gap-3">
             @csrf
             <label class="w-40"><span class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">{{ __('Минут') }}</span>

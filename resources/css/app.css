@@ -447,7 +447,6 @@ body {
     color: #d8ded9
 }
 
-
 /* Extracted from resources/views/cash-register/index.blade.php */
 .pos-page {
     background: #f4f6f5;
@@ -926,7 +925,6 @@ body {
     }
 }
 
-
 /* Extracted from resources/views/cash-register/receipt.blade.php */
 .receipt-page {
     min-height: calc(100vh - 80px);
@@ -1066,7 +1064,6 @@ body {
         display: none !important
     }
 }
-
 
 /* Extracted from resources/views/cash-register/report.blade.php */
 .report-page {
@@ -1313,15 +1310,6 @@ body {
     line-height: 1.5
 }
 
-.report-error {
-    margin-bottom: 12px;
-    border-radius: 10px;
-    background: #fff0ee;
-    padding: 12px;
-    color: #a72d23;
-    font-size: 14px
-}
-
 @media(max-width:650px) {
     .report-page {
         padding: 12px
@@ -1375,7 +1363,6 @@ body {
     }
 
     .report-toolbar,
-    .report-error,
     .report-note,
     .report-type,
     .sidebar,
@@ -1501,7 +1488,6 @@ body {
     margin: 0
 }
 
-
 /* Extracted from resources/views/club-map/index.blade.php */
 .cm-page {
     padding: 24px;
@@ -1534,23 +1520,6 @@ body {
     font-size: 14px;
     font-weight: 700;
     cursor: pointer
-}
-
-.cm-alert {
-    margin-bottom: 12px;
-    border-radius: 11px;
-    padding: 12px 12px;
-    font-size: 14px
-}
-
-.cm-alert.ok {
-    background: #e6f7eb;
-    color: #087634
-}
-
-.cm-alert.error {
-    background: #fff0ee;
-    color: #a72d23
 }
 
 .cm-workspace {
@@ -1842,8 +1811,9 @@ body {
 
 .cm-saving {
     position: fixed;
-    right: 22px;
-    bottom: 22px;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: var(--z-toast);
     display: none;
     border-radius: 20px;
@@ -1924,16 +1894,6 @@ body {
     margin-top: 6px;
     color: #7d867f;
     font-size: 13px
-}
-
-.cm-form-errors {
-    margin-bottom: 12px;
-    color: #b42318;
-    font-size: 14px
-}
-
-.cm-form-errors p+p {
-    margin-top: 4px
 }
 
 .cm-field input,
@@ -2232,7 +2192,6 @@ body {
     outline: 3px solid #4ade80;
     box-shadow: 0 0 0 6px rgba(34, 197, 94, .3), 0 0 16px rgba(34, 197, 94, .55)
 }
-
 
 .cm-control-panel {
     position: fixed;
@@ -2815,16 +2774,6 @@ body {
     color: #e8eee9
 }
 
-.dark .cm-alert.ok {
-    background: rgba(22, 163, 74, .14);
-    color: #86efac
-}
-
-.dark .cm-alert.error {
-    background: rgba(220, 38, 38, .14);
-    color: #fca5a5
-}
-
 .dark .cm-computer:after {
     background: #475569
 }
@@ -2842,8 +2791,6 @@ body {
 .cm-control-button.notify {
     background: #0e7490
 }
-
-
 
 /* Extracted from resources/views/layouts/admin.blade.php */
 :root {
@@ -3403,7 +3350,6 @@ body {
     }
 }
 
-
 /* Extracted from resources/views/layouts/auth.blade.php */
 * {
     box-sizing: border-box
@@ -3554,16 +3500,6 @@ body {
     font-size: 14px
 }
 
-.auth-status {
-    margin-bottom: 16px;
-    border: 1px solid #b9e3c8;
-    border-radius: 11px;
-    background: #eefaf2;
-    padding: 12px 12px;
-    color: #116b34;
-    font-size: 14px
-}
-
 .auth-form {
     display: flex;
     flex-direction: column;
@@ -3608,7 +3544,6 @@ body {
 .auth-field input.auth-phone-local {
     padding-left: 56px;
 }
-
 
 .auth-field input:focus {
     border-color: var(--brand);
@@ -3700,7 +3635,6 @@ body {
     }
 }
 
-
 /* Extracted from resources/views/layouts/auth.blade.php */
 .auth-brand {
     top: 28px
@@ -3714,7 +3648,6 @@ body {
     object-fit: contain;
     object-position: left top
 }
-
 
 /* Extracted from resources/views/partials/sidebar.blade.php */
 .sidebar {
@@ -3910,7 +3843,6 @@ body {
     }
 }
 
-
 /* Extracted from resources/views/partials/sidebar.blade.php */
 .sidebar-brand {
     align-items: flex-start;
@@ -3938,7 +3870,6 @@ body {
     object-fit: contain;
     object-position: center;
 }
-
 
 /* Extracted from resources/views/settings/guests.blade.php */
 .settings-switch {
@@ -3977,7 +3908,6 @@ body {
     outline: 2px solid #9333ea;
     outline-offset: 2px;
 }
-
 
 /* Extracted from resources/views/tariffs/index.blade.php */
 .tariff-dialog {
@@ -4125,38 +4055,6 @@ body {
 .dashboard-chart {
     max-height: 300px
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /* Layout baseline: readable body text, form controls that iOS does not zoom */
 body {
@@ -4413,4 +4311,83 @@ select[multiple] option {
 .report-metric strong,
 .report-total strong {
     white-space: nowrap
+}
+
+/* Alerts of every page (partials/toasts): at the top centre, over the page and its dialogs. */
+.app-toasts {
+    position: fixed;
+    inset: 16px auto auto 50%;
+    z-index: 10000;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    display: grid;
+    gap: 10px;
+    width: min(480px, calc(100vw - 32px));
+    transform: translateX(-50%);
+    pointer-events: none
+}
+
+.app-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    padding: 12px 12px 12px 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .18);
+    pointer-events: auto;
+    animation: appToastIn .18s ease-out
+}
+
+.app-toast p,
+.app-toast ul {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere
+}
+
+.app-toast ul {
+    padding-left: 18px;
+    list-style: disc
+}
+
+.app-toast.success { border-color: #bbf7d0; background: #f0fdf4; color: #15803d }
+.app-toast.error { border-color: #fecaca; background: #fef2f2; color: #b91c1c }
+.app-toast.warning { border-color: #fde68a; background: #fffbeb; color: #b45309 }
+.app-toast.info { border-color: #bfdbfe; background: #eff6ff; color: #1d4ed8 }
+.dark .app-toast.success { border-color: #166534; background: #052e16; color: #bbf7d0 }
+.dark .app-toast.error { border-color: #991b1b; background: #450a0a; color: #fecaca }
+.dark .app-toast.warning { border-color: #92400e; background: #451a03; color: #fde68a }
+.dark .app-toast.info { border-color: #1e40af; background: #172554; color: #bfdbfe }
+
+.app-toast-close {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: .7
+}
+
+.app-toast-close:hover,
+.app-toast-close:focus-visible {
+    background: rgba(0, 0, 0, .06);
+    opacity: 1;
+    outline: none
+}
+
+@keyframes appToastIn {
+    from { opacity: 0; transform: translateY(-6px) }
+    to { opacity: 1; transform: none }
 }

@@ -5,9 +5,6 @@
 
 @section('settings-after')
 <h4 class="text-xl font-semibold text-gray-900 dark:text-white">{{ __('Языки') }}</h4>
-@if($errors->has('language') || $errors->has('locale') || $errors->has('code') || $errors->has('name'))
-    <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first('language') ?: $errors->first('locale') ?: $errors->first('code') ?: $errors->first('name') }}</div>
-@endif
 
 <x-settings.card id="interface-language" aria-labelledby="interface-language-title">
     <h5 id="interface-language-title" class="mb-2 font-semibold text-gray-900 dark:text-white">{{ __('Язык интерфейса') }}</h5>

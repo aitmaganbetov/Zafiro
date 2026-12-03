@@ -4,7 +4,6 @@
 
 @section('content')
 <div class="report-page"><div class="report-wrap">
-    @if($errors->any())<div class="report-error">{{ $errors->first() }}</div>@endif
     <div class="report-toolbar">
         <a class="report-back" href="{{ route('cash-register.index') }}">{{ __('← Вернуться в кассу') }}</a>
         <div class="report-actions">

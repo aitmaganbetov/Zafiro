@@ -25,5 +25,4 @@
     </form>
 @endif
 
-@if($errors->any())<div class="auth-errors">{{ $errors->first() }}</div>@endif
 @endsection
