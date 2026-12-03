@@ -115,8 +115,14 @@ namespace ZafiroAgent.Services
         public Task<PurchaseResult> PurchaseTariffAsync(string tariffId, CancellationToken cancellationToken) =>
             PurchaseTariffAsync(tariffId, null, cancellationToken);
 
-        /// <summary>balance: main — всё с основного баланса, bonus — бонусами до процента клуба; null — как раньше.</summary>
-        public async Task<PurchaseResult> PurchaseTariffAsync(string tariffId, string? balance, CancellationToken cancellationToken)
+        public Task<PurchaseResult> PurchaseTariffAsync(string tariffId, string? balance, CancellationToken cancellationToken) =>
+            PurchaseTariffAsync(tariffId, balance, null, cancellationToken);
+
+        /// <summary>
+        /// balance: main — всё с основного баланса, bonus — бонусами до процента клуба; null — как раньше.
+        /// bonusAmount — сколько бонусов клиент решил потратить (остальное с основного); важнее balance.
+        /// </summary>
+        public async Task<PurchaseResult> PurchaseTariffAsync(string tariffId, string? balance, decimal? bonusAmount, CancellationToken cancellationToken)
         {
             var config = _config.Load();
             var token = _secure.Unprotect(config.ProtectedApiToken);
@@ -131,6 +137,7 @@ namespace ZafiroAgent.Services
             var purchaseUri = new Uri($"{ApiRoot(config)}/tariffs/{Uri.EscapeDataString(tariffId)}/purchase");
             var body = new Dictionary<string, object> { ["computer_id"] = computerId };
             if (balance is "main" or "bonus") body["balance"] = balance;
+            if (bonusAmount is { } bonus && bonus >= 0) body["bonus_amount"] = bonus.ToString("0.00", CultureInfo.InvariantCulture);
             var payload = JsonSerializer.Serialize(body);
             using var request = new HttpRequestMessage(HttpMethod.Post, purchaseUri)
             {

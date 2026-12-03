@@ -144,28 +144,69 @@
     if (event.target === confirmDialog) finishConfirm(false);
   });
 
-  // Оплата времени: с основного баланса или бонусами. Смешанная оплата в клубе — бонусы до процента
-  // клуба, остальное с основного; без неё — бонусами вся цена. Ответ — 'main', 'bonus' или null
+  // Оплата времени. Галочка «Потратить бонусы» открывает поле: сколько бонусов потратить (не больше
+  // бонусного баланса и процента клуба), остальное — с основного баланса. Без смешанной оплаты в клубе
+  // бонусами платят только всю цену. Ответ — { balance: 'main' }, { bonusAmount: '120.00' } или null
   // (отмена). Бонусами нельзя — без вопроса, с основного.
   const payDialog = document.getElementById('payDialog');
+  const payUseBonus = document.getElementById('payUseBonus');
+  const payBonusForm = document.getElementById('payBonusForm');
+  const payBonusAmount = document.getElementById('payBonusAmount');
+  const payHint = document.getElementById('payHint');
+  const payConfirm = document.getElementById('payConfirm');
   let payResolve = null;
-  const askBalance = (title, price, bonusPercent, mixed) => new Promise((resolve) => {
+  let payOffer = null;
+  const payBonusCents = () => {
+    const raw = payBonusAmount.value.trim().replace(',', '.');
+    return /^\d+(\.\d{0,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : null;
+  };
+  const renderPay = () => {
+    const { priceCents, maxCents, mixed, currency } = payOffer;
+    const money = (cents) => formatPrice(cents / 100, currency);
+    payBonusForm.hidden = !payUseBonus.checked;
+    if (!payUseBonus.checked) {
+      payHint.textContent = maxCents > 0 ? '' : payOffer.reason;
+      payConfirm.disabled = false;
+      return;
+    }
+    const bonus = payBonusCents();
+    const valid = bonus !== null && bonus > 0 && bonus <= maxCents && (mixed || bonus === priceCents);
+    payConfirm.disabled = !valid;
+    payHint.textContent = valid
+      ? t('Бонусами: :bonus, с основного баланса: :main.', { bonus: money(bonus), main: money(priceCents - bonus) })
+      : t('Введите сумму от 0,01 до :max.', { max: money(maxCents) });
+  };
+  const askBalance = (title, price, priceCents, currency, bonusPercent, mixed) => new Promise((resolve) => {
     if (!(bonusPercent > 0)) {
-      resolve('main');
+      resolve({ balance: 'main' });
       return;
     }
     if (payResolve) payResolve(null);
     payResolve = resolve;
+    // Бонусы на счёте неизвестны (ещё не пришли) — ограничит сервер.
+    const bonusCents = balances[1] === null ? Infinity : Math.max(0, Math.round(Number(balances[1]) * 100));
+    let maxCents = Math.min(priceCents, Math.floor(priceCents * bonusPercent / 100), bonusCents);
+    let reason = '';
+    if (!mixed && maxCents < priceCents) {
+      maxCents = 0;
+      reason = t('Бонусов не хватает на всю цену, а смешанная оплата в клубе выключена.');
+    } else if (maxCents <= 0) {
+      reason = t('На бонусном балансе нет бонусов.');
+    }
+    payOffer = { priceCents, maxCents, mixed, currency, reason };
     document.getElementById('payTitle').textContent = title;
     document.getElementById('payText').textContent = mixed
-      ? t('К оплате :price. Можно оплатить смешанно: бонусами до :percent% цены, остальное — с основного баланса.', { price, percent: bonusPercent })
-      : t('К оплате :price. Оплата целиком с одного баланса: основного или бонусного.', { price });
-    document.getElementById('payBonus').textContent = mixed
-      ? t('Смешанно: бонусы до :percent% + основной', { percent: bonusPercent })
-      : t('С бонусного баланса');
+      ? t('К оплате :price. Бонусами можно оплатить до :percent% цены, остальное — с основного баланса.', { price, percent: bonusPercent })
+      : t('К оплате :price. Бонусами можно оплатить только всю цену.', { price });
+    payUseBonus.checked = false;
+    payUseBonus.disabled = maxCents <= 0;
+    payBonusAmount.value = maxCents > 0 ? (maxCents / 100).toFixed(2) : '';
+    payBonusAmount.max = maxCents > 0 ? (maxCents / 100).toFixed(2) : '0';
+    payBonusAmount.readOnly = !mixed;
+    renderPay();
     if (typeof payDialog.showModal === 'function') payDialog.showModal();
     else payDialog.setAttribute('open', '');
-    document.getElementById('payMain').focus();
+    payConfirm.focus();
   });
   const finishPay = (answer) => {
     const resolve = payResolve;
@@ -174,8 +215,18 @@
     else payDialog.removeAttribute('open');
     resolve?.(answer);
   };
-  document.getElementById('payMain').addEventListener('click', () => finishPay('main'));
-  document.getElementById('payBonus').addEventListener('click', () => finishPay('bonus'));
+  payUseBonus.addEventListener('change', () => {
+    renderPay();
+    if (payUseBonus.checked && payOffer.mixed) payBonusAmount.select();
+  });
+  payBonusAmount.addEventListener('input', renderPay);
+  payBonusAmount.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !payConfirm.disabled) payConfirm.click();
+  });
+  payConfirm.addEventListener('click', () => {
+    const bonus = payUseBonus.checked ? payBonusCents() : null;
+    finishPay(bonus ? { bonusAmount: (bonus / 100).toFixed(2) } : { balance: 'main' });
+  });
   document.getElementById('payCancel').addEventListener('click', () => finishPay(null));
   payDialog.addEventListener('cancel', (event) => {
     event.preventDefault();
@@ -443,13 +494,14 @@
           return;
         }
 
-        const balance = await askBalance(name.textContent, price.textContent, tariff.bonus_allowed ? Number(tariff.bonus_max_percent) || 0 : 0, tariff.mixed_payment === true);
-        if (!balance) return;
+        const currency = tariffValue(tariff, 'currency') || 'KZT';
+        const payment = await askBalance(name.textContent, price.textContent, Math.round(Number(tariffValue(tariff, 'price')) * 100), currency, tariff.bonus_allowed ? Number(tariff.bonus_max_percent) || 0 : 0, tariff.mixed_payment === true);
+        if (!payment) return;
         setStatus(tariffPageStatus, 'Оформляем тариф…');
         tariffCatalog.querySelectorAll('.tariff-purchase').forEach((item) => {
           item.disabled = true;
         });
-        webview.postMessage({ type: 'purchaseTariff', tariffId: String(tariffId), balance });
+        webview.postMessage({ type: 'purchaseTariff', tariffId: String(tariffId), ...payment });
       });
 
       footer.append(price, button);
@@ -1059,12 +1111,13 @@
   minuteBuy.addEventListener('click', async () => {
     const minutes = minuteCount();
     if (minutes === null || !webview) return;
-    const balance = await askBalance(t('Поминутно'), document.getElementById('minutePrice').textContent, Number(minuteOffer?.bonus_max_percent) || 0, minuteOffer?.mixed_payment === true);
-    if (!balance) return;
+    const hourCents = Math.round(Number(minuteOffer?.price_per_hour) * 100);
+    const payment = await askBalance(t('Поминутно'), document.getElementById('minutePrice').textContent, Math.floor((hourCents * minutes + 30) / 60), minuteOffer?.currency ?? 'KZT', Number(minuteOffer?.bonus_max_percent) || 0, minuteOffer?.mixed_payment === true);
+    if (!payment) return;
     minuteBuy.disabled = true;
     tariffCatalog.querySelectorAll('.tariff-purchase').forEach((item) => { item.disabled = true; });
     setStatus(tariffPageStatus, 'Оформляем тариф…');
-    webview.postMessage({ type: 'purchaseMinutes', minutes, balance });
+    webview.postMessage({ type: 'purchaseMinutes', minutes, ...payment });
   });
 
   // Абонементы: сохранённое время тарифа с ограничением использования; запуск без оплаты.

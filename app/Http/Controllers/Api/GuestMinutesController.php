@@ -48,6 +48,7 @@ class GuestMinutesController extends Controller
             'computer_id' => ['required', 'integer'],
             'minutes' => ['required', 'integer', 'min:1', 'max:'.self::MAX_MINUTES],
             'balance' => ['nullable', Rule::in(AgentTariffPurchaseService::BALANCES)],
+            'bonus_amount' => AgentTariffPurchaseService::BONUS_AMOUNT_RULES,
         ]);
         $computer = ClubComputer::query()->findOrFail((int) $data['computer_id']);
 
@@ -57,6 +58,6 @@ class GuestMinutesController extends Controller
             return response()->json(['message' => __('Тариф можно купить только на самом компьютере.'), 'code' => 'wrong_computer'], 403);
         }
 
-        return response()->json($purchases->purchaseMinutes($request->user(), $computer->getKey(), (int) $data['minutes'], $data['balance'] ?? null));
+        return response()->json($purchases->purchaseMinutes($request->user(), $computer->getKey(), (int) $data['minutes'], $data['balance'] ?? null, AgentTariffPurchaseService::bonusAmountToCents($data['bonus_amount'] ?? null)));
     }
 }

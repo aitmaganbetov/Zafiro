@@ -933,6 +933,20 @@ namespace ZafiroAgent
         private static string? PaymentBalance(JsonElement message) =>
             message.TryGetProperty("balance", out var b) && b.ValueKind == JsonValueKind.String && b.GetString() is "main" or "bonus" ? b.GetString() : null;
 
+        /// <summary>Сколько бонусов клиент решил потратить («Потратить бонусы»): строка или число ≥ 0; иначе null.</summary>
+        private static decimal? BonusAmount(JsonElement message)
+        {
+            if (!message.TryGetProperty("bonusAmount", out var value)) return null;
+            decimal amount = -1;
+            var parsed = value.ValueKind switch
+            {
+                JsonValueKind.Number => value.TryGetDecimal(out amount),
+                JsonValueKind.String => decimal.TryParse(value.GetString(), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out amount),
+                _ => false,
+            };
+            return parsed && amount >= 0 ? decimal.Round(amount, 2) : null;
+        }
+
         private static long? FriendshipId(JsonElement message) =>
             message.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.Number && id.TryGetInt64(out var value) && value > 0 ? value : null;
 
@@ -1081,10 +1095,13 @@ namespace ZafiroAgent
                     if (_purchaseInFlight) return;
                     if (!doc.RootElement.TryGetProperty("minutes", out var m) || m.ValueKind != JsonValueKind.Number || !m.TryGetInt32(out var minutes) || minutes <= 0) return;
                     var payWith = PaymentBalance(doc.RootElement);
+                    var bonusAmount = BonusAmount(doc.RootElement);
                     _purchaseInFlight = true;
                     try
                     {
-                        object body = payWith is null ? new { minutes } : new { minutes, balance = payWith };
+                        var body = new Dictionary<string, object> { ["minutes"] = minutes };
+                        if (payWith is not null) body["balance"] = payWith;
+                        if (bonusAmount is { } bonus) body["bonus_amount"] = bonus.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
                         var result = await _apiService.CallGuestApiAsync(HttpMethod.Post, "minutes/purchase", body, true, CancellationToken.None);
                         var data = result.Data;
                         string? Text(string name) => data is { } d && d.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
@@ -1237,7 +1254,7 @@ namespace ZafiroAgent
                     try
                     {
                         var tariffId = doc.RootElement.GetProperty("tariffId").GetString() ?? string.Empty;
-                        var res = await _apiService.PurchaseTariffAsync(tariffId, PaymentBalance(doc.RootElement), CancellationToken.None);
+                        var res = await _apiService.PurchaseTariffAsync(tariffId, PaymentBalance(doc.RootElement), BonusAmount(doc.RootElement), CancellationToken.None);
 
                         if (res.Success && !string.IsNullOrWhiteSpace(res.SessionId))
                             AdoptSession(res.SessionId, res.SessionEndsAt);

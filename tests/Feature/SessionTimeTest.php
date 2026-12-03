@@ -283,3 +283,41 @@ test('a usage limit keeps the time past the validity period; the package starts 
     expect(TimePackage::query()->sole()->minutes_left)->toBe(30)
         ->and($computer->fresh()->session_ends_at->getTimestamp())->toBe(Carbon::parse('2026-10-27 18:00', $timezone)->getTimestamp());
 });
+
+test('"spend bonuses": the customer types how many bonuses to spend, the rest comes from the main balance', function () {
+    [$customer, $computer, $headers] = timeCustomer(main: 3000, bonus: 500);
+    timeFinances(['bonus_max_percent' => 50, 'allow_mixed_payment' => true]);
+    $tariff = timeTariff();
+    $buy = fn (array $payment) => $this->postJson(route('api.tariffs.purchase', $tariff), ['computer_id' => $computer->id, ...$payment], $headers);
+
+    // 120 of the 500 bonuses, 880 from the main balance; the typed amount wins over "balance".
+    $buy(['bonus_amount' => '120', 'balance' => 'main'])->assertOk()->assertJson(['new_balance' => '2120.00', 'new_bonus' => '380.00']);
+    expect(SessionPurchase::query()->sole())->main_cents->toBe(88000)->bonus_cents->toBe(12000)
+        ->and(ActivityLog::query()->where('event', 'tariff.purchased')->sole()->details)->toMatchArray(['main_balance_amount' => '880.00', 'bonus_balance_amount' => '120.00']);
+
+    // Over the club percent (50% of 1000), over the bonus balance, or not a sum — refused, nothing charged.
+    $buy(['bonus_amount' => 501])->assertUnprocessable()->assertJsonValidationErrors(['bonus_amount' => 'не больше 500.00']);
+    $buy(['bonus_amount' => 400])->assertUnprocessable()->assertJsonValidationErrors(['bonus_amount' => 'на бонусном балансе 380.00']);
+    $buy(['bonus_amount' => '10.555'])->assertUnprocessable()->assertJsonValidationErrors('bonus_amount');
+    $buy(['bonus_amount' => -1])->assertUnprocessable()->assertJsonValidationErrors('bonus_amount');
+    expect(balances($customer))->toBe(['2120.00', '380.00']);
+
+    // Zero bonuses is the main balance; the same works for minutes (600 an hour: 30 min = 300).
+    $buy(['bonus_amount' => 0])->assertOk()->assertJson(['new_balance' => '1120.00', 'new_bonus' => '380.00']);
+    $this->postJson(route('api.guest.minutes.purchase'), ['computer_id' => $computer->id, 'minutes' => 30, 'bonus_amount' => '149.50'], $headers)
+        ->assertOk()->assertJson(['new_balance' => '969.50', 'new_bonus' => '230.50']);
+});
+
+test('"spend bonuses" without mixed payment: only the whole price; a main-balance-only tariff takes none', function () {
+    [$customer, $computer, $headers] = timeCustomer(main: 2000, bonus: 1500);
+    timeFinances(['bonus_max_percent' => 100, 'allow_mixed_payment' => false]);
+    $tariff = timeTariff();
+    $mainOnly = timeTariff(['name' => 'Только деньги', 'payment_method' => 'main_balance_only']);
+
+    $this->postJson(route('api.tariffs.purchase', $tariff), ['computer_id' => $computer->id, 'bonus_amount' => 300], $headers)
+        ->assertUnprocessable()->assertJsonValidationErrors(['bonus_amount' => 'только всю цену']);
+    $this->postJson(route('api.tariffs.purchase', $mainOnly), ['computer_id' => $computer->id, 'bonus_amount' => 1000], $headers)
+        ->assertUnprocessable()->assertJsonValidationErrors(['bonus_amount' => 'только с основного баланса']);
+    $this->postJson(route('api.tariffs.purchase', $tariff), ['computer_id' => $computer->id, 'bonus_amount' => 1000], $headers)
+        ->assertOk()->assertJson(['new_balance' => '2000.00', 'new_bonus' => '500.00']);
+});

@@ -296,7 +296,6 @@
         "Не удалось восстановить пароль. Повторите попытку или обратитесь к администратору клуба.": "Could not recover the password. Try again or contact the club administrator.",
         "Ваши абонементы": "Your passes",
         "Неиспользованное время тарифа — запустите его, пока не сгорело.": "Unused tariff time — start it before it burns.",
-        "С основного баланса": "From the main balance",
         "Осталось :time · до :date": ":time left · until :date",
         "Запустить": "Start",
         "Запускаем абонемент…": "Starting the pass…",
@@ -306,10 +305,6 @@
         "Сохранено в абонементах: :time": "Kept in passes: :time",
         "Показать пароль": "Show password",
         "Скрыть пароль": "Hide password",
-        "К оплате :price. Можно оплатить смешанно: бонусами до :percent% цены, остальное — с основного баланса.": "To pay: :price. You can pay mixed: bonuses up to :percent% of the price, the rest from the main balance.",
-        "К оплате :price. Оплата целиком с одного баланса: основного или бонусного.": "To pay: :price. Paid entirely from one balance: the main or the bonus one.",
-        "Смешанно: бонусы до :percent% + основной": "Mixed: bonuses up to :percent% + main",
-        "С бонусного баланса": "From the bonus balance",
         "Версия агента: :version": "Agent version: :version",
         "Аккаунт": "Account",
         "Сохранить имя": "Save name",
@@ -335,6 +330,14 @@
         "Осталось 5 минут": "5 minutes left",
         "Осталось 3 минуты": "3 minutes left",
         "Осталась 1 минута": "1 minute left",
-        "Время сессии закончилось": "Your session time is over"
+        "Время сессии закончилось": "Your session time is over",
+        "Потратить бонусы": "Spend bonuses",
+        "Сколько бонусов потратить": "How many bonuses to spend",
+        "Бонусами: :bonus, с основного баланса: :main.": "Bonuses: :bonus, main balance: :main.",
+        "Введите сумму от 0,01 до :max.": "Enter an amount from 0.01 to :max.",
+        "Бонусов не хватает на всю цену, а смешанная оплата в клубе выключена.": "Your bonuses do not cover the whole price, and the club does not allow mixed payment.",
+        "На бонусном балансе нет бонусов.": "There are no bonuses on your bonus balance.",
+        "К оплате :price. Бонусами можно оплатить до :percent% цены, остальное — с основного баланса.": "To pay: :price. Bonuses can pay up to :percent% of the price, the rest comes from the main balance.",
+        "К оплате :price. Бонусами можно оплатить только всю цену.": "To pay: :price. Bonuses can only pay the whole price."
     }
 }

@@ -41,6 +41,7 @@ class AgentTariffController extends Controller
             $tariff,
             (int) $request->validated('computer_id'),
             $request->validated('balance'),
+            AgentTariffPurchaseService::bonusAmountToCents($request->validated('bonus_amount')),
         ));
     }
 }

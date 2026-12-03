@@ -391,6 +391,14 @@ html,body,#app{height:100%;margin:0;background:radial-gradient(ellipse at 10% 10
 
 .confirm-dialog{width:min(420px,calc(100vw - 28px))}
 .confirm-dialog h2{margin:0;font-size:1.125rem}
+.pay-bonus-toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;cursor:pointer}
+.pay-bonus-toggle input{width:18px;height:18px;accent-color:var(--accent-2)}
+.pay-bonus-toggle:has(input:disabled){opacity:.5;cursor:default}
+.pay-bonus-form{display:grid;gap:6px;margin-top:12px}
+.pay-bonus-form label{color:var(--muted);font-size:0.8125rem}
+.pay-bonus-form input{padding:9px 12px;border:1px solid rgba(255,255,255,0.14);border-radius:8px;background:rgba(255,255,255,0.03);color:var(--text);font:inherit}
+.pay-bonus-form input:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
+.pay-bonus-form input[readonly]{opacity:.7}
 .confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 .confirm-actions .friend-button{padding:10px 16px}
 

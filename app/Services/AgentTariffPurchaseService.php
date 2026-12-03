@@ -27,6 +27,15 @@ class AgentTariffPurchaseService
      */
     public const BALANCES = ['main', 'bonus'];
 
+    /** The bonuses the customer typed in the agent ("Spend bonuses"). */
+    public const BONUS_AMOUNT_RULES = ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'];
+
+    /** @param  mixed  $amount  a validated bonus_amount */
+    public static function bonusAmountToCents(mixed $amount): ?int
+    {
+        return $amount === null || $amount === '' ? null : self::amountToCents((string) $amount);
+    }
+
     public function __construct(private ActivityLogger $activity, private CurrentClub $currentClub, private ComputerReservations $reservations, private LoyaltyProgram $loyalty, private PaymentRules $rules) {}
 
     /**
@@ -91,11 +100,12 @@ class AgentTariffPurchaseService
 
     /**
      * @param  ?string  $balance  main | bonus; null — agents before 0.0.57: the main balance first, then bonuses
+     * @param  ?int  $bonusCents  the bonuses the customer chose to spend (the rest from the main balance); wins over $balance
      * @return array<string, mixed>
      */
-    public function purchase(User $user, Tariff $tariff, int $computerId, ?string $balance = null): array
+    public function purchase(User $user, Tariff $tariff, int $computerId, ?string $balance = null, ?int $bonusCents = null): array
     {
-        return DB::transaction(function () use ($user, $tariff, $computerId, $balance): array {
+        return DB::transaction(function () use ($user, $tariff, $computerId, $balance, $bonusCents): array {
             $tariff = Tariff::query()->lockForUpdate()->findOrFail($tariff->getKey());
             $membership = $user->currentMembership()->lockForUpdate()->firstOrFail();
             $computer = ClubComputer::query()->lockForUpdate()->findOrFail($computerId);
@@ -120,7 +130,7 @@ class AgentTariffPurchaseService
             ];
 
             $minutes = $this->effectiveMinutes($tariff);
-            $result = $this->sell($user, $computer, $price, $tariff->payment_method, $balance, $minutes, $part, function (array $sale) use ($user, $tariff, $price, $computer): void {
+            $result = $this->sell($user, $computer, $price, $tariff->payment_method, $balance, $bonusCents, $minutes, $part, function (array $sale) use ($user, $tariff, $price, $computer): void {
                 $this->activity->record('tariff.purchased', __('Куплен тариф: :tariff', ['tariff' => $tariff->name]), $user->getKey(), $tariff, [
                     'amount' => self::formatCents($price),
                     'currency' => $tariff->currency,
@@ -149,9 +159,9 @@ class AgentTariffPurchaseService
      *
      * @return array<string, mixed>
      */
-    public function purchaseMinutes(User $user, int $computerId, int $minutes, ?string $balance = null): array
+    public function purchaseMinutes(User $user, int $computerId, int $minutes, ?string $balance = null, ?int $bonusCents = null): array
     {
-        return DB::transaction(function () use ($user, $computerId, $minutes, $balance): array {
+        return DB::transaction(function () use ($user, $computerId, $minutes, $balance, $bonusCents): array {
             $computer = ClubComputer::query()->lockForUpdate()->findOrFail($computerId);
             $zone = ClubZone::query()->find($computer->club_zone_id);
             if ($zone?->price_per_hour === null) {
@@ -163,7 +173,7 @@ class AgentTariffPurchaseService
             $currency = data_get($this->currentClub->settings(), 'finances.currency', 'KZT');
             $part = ['kind' => SessionPurchase::KIND_MINUTES, 'tariff_id' => null, 'name' => $zone->name, 'expires_at' => null];
 
-            return $this->sell($user, $computer, $price, 'main_or_bonus', $balance, $minutes, $part, function (array $sale) use ($user, $zone, $price, $currency, $computer): void {
+            return $this->sell($user, $computer, $price, 'main_or_bonus', $balance, $bonusCents, $minutes, $part, function (array $sale) use ($user, $zone, $price, $currency, $computer): void {
                 $this->activity->record('time.purchased', __('Куплено :count мин. в зоне :zone', ['count' => $sale['minutes'], 'zone' => $zone->name]), $user->getKey(), $zone, [
                     'amount' => self::formatCents($price),
                     'currency' => $currency,
@@ -232,7 +242,7 @@ class AgentTariffPurchaseService
             }
 
             $part = ['kind' => SessionPurchase::KIND_TARIFF, 'tariff_id' => $package->tariff_id, 'name' => $package->name, 'expires_at' => $package->expires_at];
-            $result = $this->sell($user, $computer, 0, 'main_balance_only', 'main', $minutes, $part, function (array $sale) use ($user, $package, $computer): void {
+            $result = $this->sell($user, $computer, 0, 'main_balance_only', 'main', null, $minutes, $part, function (array $sale) use ($user, $package, $computer): void {
                 $this->activity->record('time.package_started', __('Запущен абонемент :name: :count мин.', ['name' => $package->name, 'count' => $sale['minutes']]), $user->getKey(), $computer, [
                     'minutes' => $sale['minutes'],
                     'session_id' => $sale['session_id'],
@@ -271,6 +281,7 @@ class AgentTariffPurchaseService
      * bonuses up to the club's percent of the price, the rest from the main balance when the club
      * allows mixed payment (otherwise bonuses pay the whole price); none (older agents) — the main
      * balance first, then bonuses the same way. A tariff "main balance only" takes no bonuses.
+     * $bonusCents — the customer typed how many bonuses to spend: exactly that, the rest from the main balance.
      * The part is written to the session (SessionSettlement). A tariff's time stops at $until, the
      * end of its validity period (bought at 15:00 for 08:00–18:00 — till 18:00), at the same price.
      *
@@ -278,7 +289,7 @@ class AgentTariffPurchaseService
      * @param  callable(array{bonus_payment: int, minutes: int, session_id: string, session_ends_at: Carbon}): void  $log
      * @return array<string, mixed>
      */
-    private function sell(User $user, ClubComputer $computer, int $price, string $paymentMethod, ?string $choice, int $minutes, array $part, callable $log, string $message, ?Carbon $until = null): array
+    private function sell(User $user, ClubComputer $computer, int $price, string $paymentMethod, ?string $choice, ?int $bonusCents, int $minutes, array $part, callable $log, string $message, ?Carbon $until = null): array
     {
         $hasActiveSession = $computer->hasPaidSession();
         $startsAt = $hasActiveSession ? $computer->session_ends_at->copy() : now();
@@ -294,7 +305,7 @@ class AgentTariffPurchaseService
         $balance = MemberBalance::query()->where('user_id', $user->getKey())->lockForUpdate()->firstOrFail();
         $mainBalance = self::amountToCents((string) $balance->balance);
         $bonusBalance = self::amountToCents((string) $balance->bonus_balance);
-        $bonusPayment = $this->bonusPayment($price, $paymentMethod, $choice, $mainBalance, $bonusBalance, __('Недостаточно средств для покупки тарифа.'));
+        $bonusPayment = $this->bonusPayment($price, $paymentMethod, $choice, $mainBalance, $bonusBalance, __('Недостаточно средств для покупки тарифа.'), $bonusCents);
         $mainPayment = $price - $bonusPayment;
         $mainBalance -= $mainPayment;
         $bonusBalance -= $bonusPayment;
@@ -342,13 +353,33 @@ class AgentTariffPurchaseService
     /**
      * The bonus part of a price by the customer's choice (see sell()); the rest is paid from the
      * main balance. Throws when the balances do not cover it.
+     *
+     * @param  ?int  $bonusCents  the exact bonuses the customer chose to spend; wins over $choice
      */
-    public function bonusPayment(int $price, string $paymentMethod, ?string $choice, int $mainBalance, int $bonusBalance, string $shortMessage): int
+    public function bonusPayment(int $price, string $paymentMethod, ?string $choice, int $mainBalance, int $bonusBalance, string $shortMessage, ?int $bonusCents = null): int
     {
         $bonusLimit = $paymentMethod === 'main_balance_only' ? 0 : $this->rules->bonusLimitCents($price);
         $mixed = $this->rules->mixedPaymentAllowed();
 
-        if ($choice === 'bonus') {
+        if ($bonusCents !== null && $bonusCents > 0) {
+            if ($bonusLimit === 0 && $price > 0) {
+                throw ValidationException::withMessages(['bonus_amount' => $paymentMethod === 'main_balance_only'
+                    ? __('Этот тариф оплачивается только с основного баланса.')
+                    : __('В клубе бонусами нельзя оплачивать время.')]);
+            }
+            if ($bonusCents > min($price, $bonusLimit)) {
+                throw ValidationException::withMessages(['bonus_amount' => __('Бонусами можно оплатить не больше :amount.', ['amount' => self::formatCents(min($price, $bonusLimit))])]);
+            }
+            if ($bonusCents > $bonusBalance) {
+                throw ValidationException::withMessages(['bonus_amount' => __('Не хватает бонусов: на бонусном балансе :amount.', ['amount' => self::formatCents($bonusBalance)])]);
+            }
+            if (! $mixed && $bonusCents < $price) {
+                throw ValidationException::withMessages(['bonus_amount' => __('Смешанная оплата в клубе выключена: бонусами можно оплатить только всю цену.')]);
+            }
+            $bonusPayment = $bonusCents;
+        } elseif ($bonusCents === 0) {
+            $bonusPayment = 0;
+        } elseif ($choice === 'bonus') {
             if ($bonusLimit === 0 && $price > 0) {
                 throw ValidationException::withMessages(['balance' => $paymentMethod === 'main_balance_only'
                     ? __('Этот тариф оплачивается только с основного баланса.')

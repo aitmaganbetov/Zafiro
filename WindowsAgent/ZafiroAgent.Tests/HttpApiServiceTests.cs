@@ -208,6 +208,31 @@ public sealed class HttpApiServiceTests
     }
 
     [Fact]
+    public async Task PurchaseTariffAsync_SendsTheBonusesTheCustomerChoseToSpend()
+    {
+        const string token = "bonus-token";
+        var handler = new StubHandler((request, body) =>
+        {
+            using var json = JsonDocument.Parse(body!);
+            Assert.Equal("120.50", json.RootElement.GetProperty("bonus_amount").GetString());
+            Assert.Equal("main", json.RootElement.GetProperty("balance").GetString());
+            return StubHandler.Json(HttpStatusCode.OK, """
+                {"success":true,"message":"Тариф подключён.","session_id":"sess-1","new_balance":"879.50","new_bonus":"0.00","minutes_added":60,"session_ends_at":"2026-10-14T12:40:00+00:00"}
+                """);
+        });
+        var path = Path.Combine(Path.GetTempPath(), "zafiro-purchase-tests-" + Guid.NewGuid().ToString("N"), "agent.config.json");
+        var config = new ConfigurationService(path);
+        var secure = new SecureStorageService();
+        config.Save(new AgentConfig { ComputerId = "45", ProtectedApiToken = secure.Protect(token), ApiBaseUrl = "https://zafiro.kz/api" });
+        var service = new HttpApiService(new HttpClient(handler), config: config, secure: secure);
+
+        var result = await service.PurchaseTariffAsync("7", "main", 120.5m, CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal(879.5m, result.NewBalance);
+    }
+
+    [Fact]
     public async Task EndSessionAsync_AsksServerToEndThePaidSession()
     {
         const string token = "end-token";

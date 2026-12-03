@@ -28,6 +28,8 @@ class PurchaseAgentTariffRequest extends FormRequest
             ],
             // main | bonus; agents before 0.0.57 send none.
             'balance' => ['nullable', Rule::in(AgentTariffPurchaseService::BALANCES)],
+            // How many bonuses the customer chose to spend (the rest from the main balance); wins over balance.
+            'bonus_amount' => AgentTariffPurchaseService::BONUS_AMOUNT_RULES,
         ];
     }
 }
